@@ -9,7 +9,7 @@ load_analysis_panel <- function() {
 
 # Local projection data for one pillar and one horizon h.
 # Outcome: pillar at t+h minus pillar at t-1 (change from the year before, to h years after).
-# Regressors: rise and fall in democracy from t-3 to t, log GDP per capita at t, year fixed effects.
+# Regressors: rise and fall in democracy from t-3 to t, log GDP per capita at t, country and year fixed effects.
 lp_data <- function(panel, pillar, rise, fall, h) {
   y <- panel %>% select(country_code, year, value = all_of(pillar))
   panel %>%
@@ -21,7 +21,10 @@ lp_data <- function(panel, pillar, rise, fall, h) {
     filter(!is.na(outcome), !is.na(rise), !is.na(fall), !is.na(log_gdppc))
 }
 
-lp_formula <- outcome ~ rise + fall + log_gdppc + factor(year)
+lp_formula <- outcome ~ rise + fall + log_gdppc + factor(year) + factor(country_code)
+# Same model without the country dummies; country effects are removed by demeaning within country
+# (identical estimates, much faster; used inside the bootstrap).
+lp_formula_within <- outcome ~ rise + fall + log_gdppc + factor(year)
 
 # One local projection with country-clustered standard errors, plus the H4 test
 # (is the coefficient on falls equal to the coefficient on rises?).
@@ -60,9 +63,15 @@ lp_equality_bootstrap <- function(panel, rise, fall, draws = bootstrap_draws, se
   for (dim in names(pillars)) for (h in lp_horizons)
     datasets[[paste(dim, h)]] <- lp_data(panel, pillars[[dim]], rise, fall, h)
   countries <- unique(panel$country_code)
-  fit_coefs <- function(d) {
-    X <- model.matrix(lp_formula, d)
-    cf <- lm.fit(X, d$outcome)$coefficients
+  # Country fixed effects by within-country demeaning. In a bootstrap draw, a country drawn twice
+  # counts as two separate clusters, each with its own fixed effect (cluster_id).
+  fit_coefs <- function(d, cluster_id = d$country_code) {
+    X <- model.matrix(lp_formula_within, d)[, -1, drop = FALSE]
+    y <- d$outcome
+    Xw <- X - apply(X, 2, function(col) ave(col, cluster_id))
+    yw <- y - ave(y, cluster_id)
+    keep <- colSums(abs(Xw)) > 1e-10
+    cf <- lm.fit(Xw[, keep, drop = FALSE], yw)$coefficients
     cf[c("rise", "fall")]
   }
   point <- sapply(datasets, fit_coefs)
@@ -72,10 +81,12 @@ lp_equality_bootstrap <- function(panel, rise, fall, draws = bootstrap_draws, se
     pick <- sample(countries, length(countries), replace = TRUE)
     draws_list[[b]] <- sapply(names(datasets), function(k) {
       d <- datasets[[k]]
-      idx <- unlist(rows_by_country[[k]][pick], use.names = FALSE)
+      pieces <- rows_by_country[[k]][pick]
+      idx <- unlist(pieces, use.names = FALSE)
+      cluster_id <- rep(seq_along(pieces), lengths(pieces))
       dd <- d[idx, ]
       if (length(unique(dd$year)) < 2) return(c(rise = NA, fall = NA))
-      tryCatch(fit_coefs(dd), error = function(e) c(rise = NA, fall = NA))
+      tryCatch(fit_coefs(dd, cluster_id), error = function(e) c(rise = NA, fall = NA))
     })
   }
   out <- list()

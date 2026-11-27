@@ -10,7 +10,12 @@ equality across dimensions.
 
 Design: onset year = first episode start year in 2017-2023. Controls = countries not yet eroding
 (including those that never erode in the window). No covariates (unconditional parallel trends).
-Reference year = the year before onset ("universal" base period). Countries already eroding in 2016 are
+Reference year = the year before onset ("universal" base period).
+Country and year effects: each estimate compares a country's change from its own pre-onset year with the
+change, over the same calendar years, in countries not yet eroding. Comparing each country with itself removes
+fixed country differences (the role of country fixed effects); comparing with controls in the same years removes
+shocks common to all countries in a year (the role of year fixed effects). So both are built in, without the bias
+that two-way fixed effects regressions have when onsets are staggered (Goodman-Bacon 2021). Countries already eroding in 2016 are
 left out by default (setting in data_processing/settings.R). One common sample of countries with all three
 pillars in every year 2016-2023, so the three estimations compare like with like.
 
