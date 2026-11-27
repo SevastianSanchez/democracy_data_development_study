@@ -1,0 +1,96 @@
+---
+title: "04 Alternative dissemination measures: HRV Transparency Index and ODIN"
+output: html_document
+---
+
+Re-runs the dissemination models with two other measures in place of SPI Pillar 2, with the same setup
+as files 01-03: local projections on the EIU and V-Dem Polyarchy 3-year changes (rises and falls;
+outcome = score at t+h; log GDP per capita; country and year fixed effects; country-clustered SEs),
+and Callaway & Sant'Anna around erosion onsets (not-yet-eroding controls, universal base period,
+countries already eroding in the first year left out, balanced sample).
+
+* **HRV** (HRV Transparency Index, expanded version, 1980-2015, 125 countries before 1993 and 149 after):
+  whether governments report data to the World Bank. Window 1980-2015.
+* **ODIN** (Open Data Inventory overall score, rounds 2015, 2016, 2017, 2018, 2020, 2022; files downloaded
+  22 April 2025, last updated August 2023): how open and complete official data are. Window 2015-2022.
+  2019 and 2021 are the midpoint of the rounds either side. ODIN overlaps the SPI, so Test A/B/C-style
+  equality tests compare ODIN with SPI production (P4) and infrastructure (P5).
+
+```{r setup, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source("../data_processing/settings.R")
+source("helpers.R")
+suppressPackageStartupMessages(library(did))
+alt <- read_csv("../data/output_datasets/alt_dissemination_panel.csv", show_col_types = FALSE)
+spi <- load_analysis_panel() %>% select(country_code, year, p4_sources, p5_infra)
+alt <- alt %>% left_join(spi, by = c("country_code", "year"))
+episode_starts <- alt %>% filter(aut_ep == 1) %>% distinct(country_code, start = aut_ep_start_year)
+
+run_cs <- function(var, first, last) {
+  eroding_at_start <- alt %>% filter(year == first, aut_ep == 1, aut_ep_start_year <= first) %>% pull(country_code)
+  onsets <- episode_starts %>% filter(start > first, start <= last) %>%
+    group_by(country_code) %>% summarise(onset = min(start), .groups = "drop")
+  d <- alt %>% filter(year >= first, year <= last, !country_code %in% eroding_at_start) %>%
+    left_join(onsets, by = "country_code") %>% mutate(onset = ifelse(is.na(onset), 0, onset)) %>%
+    group_by(country_code) %>% filter(sum(!is.na(.data[[var]])) == last - first + 1) %>% ungroup() %>%
+    mutate(country_id = as.integer(factor(country_code)))
+  set.seed(random_seed)
+  att <- att_gt(yname = var, tname = "year", idname = "country_id", gname = "onset", data = d,
+                control_group = "notyettreated", base_period = "universal",
+                biters = bootstrap_draws, clustervars = "country_id", print_details = FALSE)
+  agg <- aggte(att, type = "dynamic", min_e = cs_min_event_time, max_e = cs_max_event_time,
+               biters = bootstrap_draws, na.rm = TRUE)
+  list(fit = agg, n_countries = n_distinct(d$country_code), n_onsets = n_distinct(d$country_code[d$onset > 0]),
+       n_dropped_already_eroding = length(eroding_at_start),
+       table = tibble(event_time = agg$egt, estimate = agg$att.egt, std_error = agg$se.egt) %>%
+         mutate(p_value = 2 * pnorm(-abs(estimate / std_error))))
+}
+fmt <- function(x) x %>% mutate(across(where(is.numeric), ~round(.x, 3)))
+```
+
+## HRV (1980-2015)
+
+```{r hrv}
+first_spi_year <- 1980; last_spi_year <- 2015
+pillars <- c(dissemination = "hrv_score")
+hrv_eiu  <- run_lp_family(alt, "eiu_rise_3yr", "eiu_fall_3yr") %>% mutate(measure = "HRV", democracy = "EIU")
+hrv_poly <- run_lp_family(alt, "polyarchy_rise_3yr", "polyarchy_fall_3yr") %>% mutate(measure = "HRV", democracy = "Polyarchy")
+hrv_cs <- run_cs("hrv_score", 1980, 2015)
+fmt(bind_rows(hrv_eiu, hrv_poly) %>% select(democracy, horizon, term, estimate, std_error, p_value, n_obs, n_countries, years_of_change, asym_p_value)) %>% knitr::kable()
+cat("Callaway & Sant'Anna:", hrv_cs$n_countries, "countries,", hrv_cs$n_onsets, "onsets;",
+    hrv_cs$n_dropped_already_eroding, "already eroding in 1980 left out\n")
+fmt(hrv_cs$table) %>% knitr::kable()
+```
+
+## ODIN (2015-2022)
+
+```{r odin}
+first_spi_year <- 2015; last_spi_year <- 2022
+pillars <- c(dissemination = "odin_score", production = "p4_sources", infrastructure = "p5_infra")
+odin_eiu  <- run_lp_family(alt, "eiu_rise_3yr", "eiu_fall_3yr") %>% mutate(measure = "ODIN", democracy = "EIU")
+odin_poly <- run_lp_family(alt, "polyarchy_rise_3yr", "polyarchy_fall_3yr") %>% mutate(measure = "ODIN", democracy = "Polyarchy")
+fmt(bind_rows(odin_eiu, odin_poly) %>% filter(dimension == "dissemination") %>%
+      select(democracy, horizon, term, estimate, std_error, p_value, n_obs, n_countries, years_of_change, asym_p_value)) %>% knitr::kable()
+odin_cs <- run_cs("odin_score", 2015, 2022)
+cat("Callaway & Sant'Anna:", odin_cs$n_countries, "countries,", odin_cs$n_onsets, "onsets;",
+    odin_cs$n_dropped_already_eroding, "already eroding in 2015 left out\n")
+fmt(odin_cs$table) %>% knitr::kable()
+```
+
+### Equality tests: ODIN vs SPI production (P4) and infrastructure (P5)
+
+```{r odin_equality}
+odin_test_eiu  <- lp_equality_bootstrap(alt, "eiu_rise_3yr", "eiu_fall_3yr") %>% mutate(democracy = "EIU")
+odin_test_poly <- lp_equality_bootstrap(alt, "polyarchy_rise_3yr", "polyarchy_fall_3yr") %>% mutate(democracy = "Polyarchy")
+odin_tests <- bind_rows(odin_test_eiu, odin_test_poly) %>%
+  mutate(comparison = sub("dissemination", "ODIN", comparison))
+fmt(odin_tests %>% select(democracy, comparison, horizon, term, gap, ci_low, ci_high, z_test_p_value, ci_excludes_zero)) %>% knitr::kable()
+```
+
+```{r save}
+write_csv(bind_rows(hrv_eiu, hrv_poly, odin_eiu, odin_poly), "../results/tables/04_alt_lp_estimates.csv")
+write_csv(bind_rows(hrv_cs$table %>% mutate(measure = "HRV", n_countries = hrv_cs$n_countries, n_onsets = hrv_cs$n_onsets),
+                    odin_cs$table %>% mutate(measure = "ODIN", n_countries = odin_cs$n_countries, n_onsets = odin_cs$n_onsets)),
+          "../results/tables/04_alt_cs_erosion_estimates.csv")
+write_csv(odin_tests, "../results/tables/04_alt_odin_equality_tests.csv")
+```

@@ -17,3 +17,6 @@ already eroding in 2016, bootstrap draws, seed) are in `data_processing/settings
 Shared code for 01 and 03 is in `analysis/helpers.R`. Outputs: `results/tables`, `results/figures`, `results/reports`.
 
 Packages: dplyr, readr, tidyr, ggplot2, sandwich, rmarkdown, did (run with did 2.1.2).
+
+`04_alt_dissemination.Rmd` re-runs the dissemination models with HRV (1980-2015) and ODIN (2015-2022)
+in place of SPI P2; its panel is built by `Rscript data_processing/build_alt_dissemination_panel.R`.

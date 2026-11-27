@@ -32,6 +32,13 @@ lp_formula_within <- outcome ~ rise + fall + log_gdppc + factor(year)
 # (is the coefficient on falls equal to the coefficient on rises?).
 lp_fit <- function(panel, pillar, rise, fall, h) {
   d <- lp_data(panel, pillar, rise, fall, h)
+  if (n_distinct(d$year) < 2 || nrow(d) < 30) {   # too little data at this horizon to estimate
+    return(tibble(horizon = h, term = c("rise", "fall"), estimate = NA_real_, std_error = NA_real_,
+                  n_obs = nrow(d), n_countries = n_distinct(d$country_code),
+                  years_of_change = if (nrow(d)) paste(range(d$year), collapse = "-") else "none",
+                  asym_fall_minus_rise = NA_real_, asym_p_value = NA_real_,
+                  ci_low = NA_real_, ci_high = NA_real_, p_value = NA_real_))
+  }
   m <- lm(lp_formula, data = d)
   V <- vcovCL(m, cluster = d$country_code, type = "HC1")
   b <- coef(m)
