@@ -8,7 +8,9 @@ load_analysis_panel <- function() {
 }
 
 # Local projection data for one pillar and one horizon h.
-# Outcome: pillar at t+h minus pillar at t-1 (change from the year before, to h years after).
+# Outcome: the pillar SCORE at t+h (level). Country fixed effects absorb each country's usual level.
+# No lagged outcome as a control: with country fixed effects and only 4-7 years per country it would
+# be biased (Nickell 1981). Sample kept to t >= 2017 so it matches the earlier runs.
 # Regressors: rise and fall in democracy from t-3 to t, log GDP per capita at t, country and year fixed effects.
 lp_data <- function(panel, pillar, rise, fall, h) {
   y <- panel %>% select(country_code, year, value = all_of(pillar))
@@ -16,7 +18,7 @@ lp_data <- function(panel, pillar, rise, fall, h) {
     select(country_code, year, rise = all_of(rise), fall = all_of(fall), log_gdppc) %>%
     left_join(y %>% transmute(country_code, year = year - h, y_lead = value), by = c("country_code", "year")) %>%
     left_join(y %>% transmute(country_code, year = year + 1, y_before = value), by = c("country_code", "year")) %>%
-    mutate(outcome = y_lead - y_before) %>%
+    mutate(outcome = y_lead) %>%
     filter(year - 1 >= first_spi_year, year + h <= last_spi_year) %>%
     filter(!is.na(outcome), !is.na(rise), !is.na(fall), !is.na(log_gdppc))
 }
@@ -115,7 +117,7 @@ plot_lp <- function(results, measure_label) {
     geom_hline(yintercept = 0, colour = "grey50") +
     geom_pointrange(aes(ymin = ci_low, ymax = ci_high), position = position_dodge(width = 0.4)) +
     facet_wrap(~term) +
-    labs(x = "Years after the 3-year change", y = "Change in SPI pillar score per 1-point change",
+    labs(x = "Years after the 3-year change", y = "SPI pillar score per 1-point change in democracy",
          colour = NULL, title = paste("Local projections:", measure_label),
          caption = "Points = estimates; bars = 95% CIs (country-clustered). Falls are coded negative,\nso a positive estimate means a fall in democracy goes with a fall in the pillar.") +
     theme_minimal(base_size = 11) + theme(legend.position = "bottom")
