@@ -1,0 +1,109 @@
+---
+title: "02 Callaway & Sant'Anna on erosion episodes (estimations 7-9, Test C)"
+output: html_document
+---
+
+**Estimations 7, 8 and 9** (main text): dissemination (SPI P2), production (SPI P4) and infrastructure (SPI P5)
+around the onset of democratic erosion (V-Dem ERT autocratization episodes), Callaway & Sant'Anna (2021),
+3 years before to 3 years after onset. Hypotheses H1, H2, H3. Then **Test C**, the test of coefficient
+equality across dimensions.
+
+Design: onset year = first episode start year in 2017-2023. Controls = countries not yet eroding
+(including those that never erode in the window). No covariates (unconditional parallel trends).
+Reference year = the year before onset ("universal" base period). Countries already eroding in 2016 are
+left out by default (setting in data_processing/settings.R). One common sample of countries with all three
+pillars in every year 2016-2023, so the three estimations compare like with like.
+
+```{r setup, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source("../data_processing/settings.R")
+source("helpers.R")
+suppressPackageStartupMessages(library(did))
+panel <- load_analysis_panel()
+
+cs_sample <- panel %>%
+  filter(year >= first_spi_year, year <= last_spi_year, in_erosion_sample) %>%
+  group_by(country_code) %>%
+  filter(n() == last_spi_year - first_spi_year + 1,
+         all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra))) %>%
+  ungroup() %>%
+  mutate(country_id = as.integer(factor(country_code)))
+cat(n_distinct(cs_sample$country_code), "countries;",
+    n_distinct(cs_sample$country_code[cs_sample$erosion_onset_year > 0]), "with an erosion onset in 2017-2023\n")
+knitr::kable(cs_sample %>% distinct(country_code, erosion_onset_year) %>% filter(erosion_onset_year > 0) %>%
+               count(erosion_onset_year, name = "onsets"))
+```
+
+## Estimations 7, 8 and 9
+
+```{r estimate}
+set.seed(random_seed)
+fit_cs <- function(pillar) {
+  att <- att_gt(yname = pillar, tname = "year", idname = "country_id", gname = "erosion_onset_year",
+                data = cs_sample, control_group = "notyettreated", base_period = "universal",
+                bstrap = TRUE, biters = bootstrap_draws, clustervars = "country_id", print_details = FALSE)
+  aggte(att, type = "dynamic", min_e = cs_min_event_time, max_e = cs_max_event_time,
+        bstrap = TRUE, biters = bootstrap_draws, na.rm = TRUE)
+}
+cs_fits <- lapply(pillars, fit_cs)
+
+results <- bind_rows(lapply(names(pillars), function(dim) {
+  f <- cs_fits[[dim]]
+  tibble(dimension = dim, pillar = pillars[[dim]], event_time = f$egt, estimate = f$att.egt,
+         std_error = f$se.egt) %>%
+    mutate(ci_low = estimate - 1.96 * std_error, ci_high = estimate + 1.96 * std_error,
+           p_value = 2 * pnorm(-abs(estimate / std_error)),
+           average_post_onset = f$overall.att, average_post_onset_se = f$overall.se)
+}))
+write_csv(results, "../results/tables/02_cs_erosion_estimates.csv")
+results %>% mutate(across(where(is.numeric), ~round(.x, 2))) %>%
+  select(dimension, event_time, estimate, std_error, ci_low, ci_high, p_value) %>% knitr::kable()
+results %>% distinct(dimension, average_post_onset, average_post_onset_se) %>%
+  mutate(across(where(is.numeric), ~round(.x, 2))) %>% knitr::kable()
+```
+
+```{r figure, fig.width=8, fig.height=4.5}
+p <- results %>% mutate(dimension = factor(dimension, levels = names(pillars))) %>%
+  ggplot(aes(event_time, estimate, colour = dimension)) +
+  geom_hline(yintercept = 0, colour = "grey50") + geom_vline(xintercept = -0.5, linetype = 2, colour = "grey60") +
+  geom_pointrange(aes(ymin = ci_low, ymax = ci_high), position = position_dodge(width = 0.4)) +
+  labs(x = "Years relative to onset of erosion (0 = onset year)", y = "Change in SPI pillar score vs year before onset",
+       colour = NULL, title = "Callaway & Sant'Anna: SPI pillars around the onset of democratic erosion",
+       caption = "95% CIs from the did package's country-level bootstrap. Reference year = -1.") +
+  theme_minimal(base_size = 11) + theme(legend.position = "bottom")
+ggsave("../results/figures/02_cs_erosion_event_study.png", p, width = 8, height = 4.5, dpi = 200)
+p
+```
+
+## Test C: coefficient equality across dimensions
+
+All three estimations use the same countries, so each country's contribution (influence function) to
+the dissemination estimate and to the other dimension's estimate can be differenced. The gap's 95% interval
+comes from a country-level multiplier bootstrap (`r bootstrap_draws` draws, Mammen weights, as in the did
+package). Fallback z-test p-value uses the bootstrap standard error.
+
+```{r equality}
+set.seed(random_seed)
+n_units <- n_distinct(cs_sample$country_id)
+mammen <- function(n) { k <- sqrt(5); ifelse(runif(n) < (k + 1) / (2 * k), -(k - 1) / 2, (k + 1) / 2) }
+weights <- replicate(bootstrap_draws, mammen(n_units))
+test_c <- list()
+for (other in c("production", "infrastructure")) {
+  a <- cs_fits$dissemination; o <- cs_fits[[other]]
+  stopifnot(identical(a$egt, o$egt))
+  inf_gap <- a$inf.function$dynamic.inf.func.e - o$inf.function$dynamic.inf.func.e
+  for (j in seq_along(a$egt)) {
+    if (a$egt[j] < 0) next
+    gap <- a$att.egt[j] - o$att.egt[j]
+    draws <- colMeans(inf_gap[, j] * weights)
+    se <- sd(draws)
+    test_c[[length(test_c) + 1]] <- tibble(
+      comparison = paste("dissemination vs", other), event_time = a$egt[j], gap = gap,
+      ci_low = gap - 1.96 * se, ci_high = gap + 1.96 * se, bootstrap_se = se,
+      z_test_p_value = 2 * pnorm(-abs(gap / se)))
+  }
+}
+test_c <- bind_rows(test_c) %>% mutate(ci_excludes_zero = ci_low > 0 | ci_high < 0)
+write_csv(test_c, "../results/tables/02_cs_erosion_test_C_equality.csv")
+test_c %>% mutate(across(where(is.numeric), ~round(.x, 2))) %>% knitr::kable()
+```

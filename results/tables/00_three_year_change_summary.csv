@@ -1,0 +1,3 @@
+measure,country_years,rises,falls,no_change,falls_of_half_a_point_or_more,rises_of_half_a_point_or_more,mean_change,sd_change,biggest_fall,biggest_rise
+eiu_change_3yr,1092,416,622,54,147,43,-0.116,0.44,-2.81,1.66
+polyarchy_change_3yr,1120,396,688,36,177,83,-0.122,0.679,-4.52,4.44

@@ -1,0 +1,19 @@
+# Analysis (new framing)
+
+Run from the repository root, in this order:
+
+1. `Rscript data_processing/build_analysis_panel.R` builds `data/output_datasets/analysis_panel.csv` from `merged_exclusive.csv`.
+2. Knit, from inside `analysis/`: `00_descriptives.Rmd`, `01_lp_eiu.Rmd`, `02_cs_erosion.Rmd`, `03_lp_vdem.Rmd`.
+
+| File | Estimations | Test | Where in paper |
+|---|---|---|---|
+| 00_descriptives.Rmd | none (sample, coverage, changes, onsets) | none | Data and Measures |
+| 01_lp_eiu.Rmd | 1-3: SPI P2, P4, P5 on EIU 3-year change, rises and falls, 0-3 yrs after | A | Main text |
+| 02_cs_erosion.Rmd | 7-9: SPI P2, P4, P5 around erosion onset, Callaway & Sant'Anna, -3 to +3 | C | Main text |
+| 03_lp_vdem.Rmd | 4-6: same as 1-3 with V-Dem Polyarchy (ert.csv) 3-year change | B | Appendix |
+
+All choices made before seeing results (rise/fall threshold, horizons, window, treatment of countries
+already eroding in 2016, bootstrap draws, seed) are in `data_processing/settings.R`.
+Shared code for 01 and 03 is in `analysis/helpers.R`. Outputs: `results/tables`, `results/figures`, `results/reports`.
+
+Packages: dplyr, readr, tidyr, ggplot2, sandwich, rmarkdown, did (run with did 2.1.2).

@@ -1,0 +1,83 @@
+---
+title: "00 Descriptives: sample, SPI pillar coverage, democratic changes, erosion onsets"
+output: html_document
+---
+
+Feeds the Data and Measures section. Covers no hypothesis directly; it shows what the
+9 estimations can and cannot see (how many years, how many changes, how many onsets).
+
+```{r setup, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source("../data_processing/settings.R")
+source("helpers.R")
+panel <- load_analysis_panel()
+dir.create("../results/tables", recursive = TRUE, showWarnings = FALSE)
+```
+
+## Countries and years with SPI pillar data
+
+```{r coverage}
+coverage <- panel %>%
+  filter(year >= first_spi_year) %>%
+  group_by(year) %>%
+  summarise(countries_with_eiu = sum(!is.na(eiu_score)),
+            countries_with_polyarchy = sum(!is.na(polyarchy_score)),
+            dissemination_p2 = sum(!is.na(p2_services)),
+            production_p4 = sum(!is.na(p4_sources)),
+            infrastructure_p5 = sum(!is.na(p5_infra)))
+knitr::kable(coverage)
+write_csv(coverage, "../results/tables/00_coverage_by_year.csv")
+```
+
+## Pillar averages by year (watch for jumps from SPI method changes)
+
+```{r means}
+pillar_means <- panel %>% filter(year >= first_spi_year) %>% group_by(year) %>%
+  summarise(across(c(p2_services, p4_sources, p5_infra), ~round(mean(.x, na.rm = TRUE), 1)))
+knitr::kable(pillar_means)
+write_csv(pillar_means, "../results/tables/00_pillar_means_by_year.csv")
+```
+
+## 3-year changes in democracy (t-3 to t), for the years the local projections use
+
+```{r changes}
+change_summary <- panel %>%
+  filter(year >= first_spi_year + 1) %>%
+  pivot_longer(c(eiu_change_3yr, polyarchy_change_3yr), names_to = "measure", values_to = "change") %>%
+  filter(!is.na(change)) %>%
+  group_by(measure) %>%
+  summarise(country_years = n(),
+            rises = sum(change > 0), falls = sum(change < 0), no_change = sum(change == 0),
+            falls_of_half_a_point_or_more = sum(change <= -0.5),
+            rises_of_half_a_point_or_more = sum(change >= 0.5),
+            mean_change = round(mean(change), 3), sd_change = round(sd(change), 3),
+            biggest_fall = round(min(change), 2), biggest_rise = round(max(change), 2))
+knitr::kable(change_summary)
+write_csv(change_summary, "../results/tables/00_three_year_change_summary.csv")
+```
+
+Both measures are on a 0-10 scale (Polyarchy multiplied by 10, so 1 unit = 0.1 Polyarchy).
+
+## Usable years at each horizon (local projections)
+
+```{r horizons}
+usable <- tibble(horizon = lp_horizons,
+                 first_year_of_change = first_spi_year + 1,
+                 last_year_of_change = last_spi_year - lp_horizons,
+                 years_of_change_used = last_spi_year - lp_horizons - first_spi_year)
+knitr::kable(usable)
+```
+
+## Erosion onsets (V-Dem ERT) used by estimations 7-9
+
+```{r onsets}
+onset_list <- panel %>% filter(erosion_onset_year > 0) %>%
+  distinct(country_name, country_code, erosion_onset_year) %>% arrange(erosion_onset_year)
+knitr::kable(count(onset_list, erosion_onset_year, name = "onsets"))
+knitr::kable(onset_list)
+already <- panel %>% filter(already_eroding_in_2016) %>% distinct(country_name)
+cat(nrow(already), "countries were already eroding in 2016 and are",
+    ifelse(keep_already_eroding_as_controls, "kept as controls", "left out of estimations 7-9"), ":\n",
+    paste(sort(already$country_name), collapse = ", "))
+write_csv(onset_list, "../results/tables/00_erosion_onsets.csv")
+```
