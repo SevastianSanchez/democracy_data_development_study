@@ -35,3 +35,9 @@ estimations). Its panel is built by `Rscript data_processing/build_spi_subindica
 `07_national_accounts_checks.Rmd` follows up file 06 on the national accounts and CPI base-year items: rises vs falls,
 democratization episodes, and election timing (V-Dem v16 national election years,
 `data/input_data/vdem_national_election_years.csv`, extracted from the vdemdata GitHub package on 2026-12-01).
+
+`08_growth_vs_price_split.Rmd` tests the gap between Pillar 5's growth items (newer UN SNA in use + national accounts
+base year) and its price items (CPI base year + COICOP; and CPI base year alone, because COICOP's coding jumped in 2021),
+in the same three setups (EIU and Polyarchy local projections, Callaway & Sant'Anna on erosion). Equality test of the gap
+with the same bootstraps as Tests A-C; pre-trends from C&S event times -3/-2 and local projection placebo leads (outcome at t-4, t-3).
+Interpretation aid, not one of the 9 estimations.

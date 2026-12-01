@@ -1,0 +1,209 @@
+---
+title: "08 Split test: growth (national accounts) items vs price items in Pillar 5"
+output: html_document
+---
+
+Do backsliding countries upgrade their growth statistics while letting their price statistics age?
+Files 06 and 07 ran the items one by one. This file tests the **difference** between them directly.
+Interpretation aid, not one of the 9 estimations.
+
+Groups (Pillar 5 items, each 0-100):
+
+- **Growth group** = mean of the newer UN System of National Accounts in use (`p5_01_national_accounts_sna`)
+  and a recent national accounts / GDP base year (`p5_02_national_accounts_base`).
+- **Price group** = mean of the CPI base year (`p5_04_cpi_base_year`) and the household consumption
+  classification, COICOP, used for CPI weights (`p5_05_household_consumption`).
+- **Price group without COICOP** = CPI base year only, because COICOP's coding jumped for most countries in 2021
+  (file 06, variation table).
+
+Gap = growth group minus price group. A positive gap after a fall in democracy (local projections) or after
+erosion onset (Callaway & Sant'Anna) means growth statistics move up relative to price statistics.
+
+Same setups as the main models: local projections on EIU and Polyarchy 3-year rises and falls (country + year
+fixed effects, log GDP per capita and armed conflict at t-3), and Callaway & Sant'Anna on erosion episodes
+(same sample rules and covariates as file 02). Both groups use exactly the same country-years, so the gap is
+the difference between the two group estimates.
+
+**Equality test of the gap**, same bootstraps as Tests A-C: local projections use the country-clustered pairs
+bootstrap (1,000 draws, resampling whole countries); Callaway & Sant'Anna uses the country-level multiplier
+bootstrap on the difference of influence functions (Mammen weights, as in Test C).
+
+**Pre-trends.** Callaway & Sant'Anna: event times -3 and -2 (reference year -1). Local projections: placebo
+"leads", the outcome measured 3 and 4 years before t (i.e. at and before the start of the 3-year change window),
+which the later change in democracy should not predict.
+
+```{r setup, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source("../data_processing/settings.R")
+source("helpers.R")
+suppressPackageStartupMessages(library(did))
+panel <- read_csv("../data/output_datasets/spi_subindicator_panel.csv", show_col_types = FALSE) %>%
+  mutate(growth_group           = (p5_01_national_accounts_sna + p5_02_national_accounts_base) / 2,
+         price_group            = (p5_04_cpi_base_year + p5_05_household_consumption) / 2,
+         price_group_no_coicop  = p5_04_cpi_base_year,
+         gap_growth_minus_price           = growth_group - price_group,
+         gap_growth_minus_price_no_coicop = growth_group - price_group_no_coicop)
+groups <- c("growth_group", "price_group", "price_group_no_coicop")
+gaps <- c(growth_vs_price = "gap_growth_minus_price",
+          growth_vs_price_no_coicop = "gap_growth_minus_price_no_coicop")
+placebo_horizons <- c(-4, -3)
+```
+
+## Descriptives: group means by year
+
+```{r means}
+means <- panel %>% filter(year >= first_spi_year, year <= last_spi_year) %>%
+  group_by(year) %>% summarise(countries = sum(!is.na(growth_group)), across(all_of(groups), ~ round(mean(.x, na.rm = TRUE), 1)))
+write_csv(means, "../results/tables/08_group_means_by_year.csv")
+knitr::kable(means)
+```
+
+## Local projections (EIU and Polyarchy)
+
+`lp_data_any` is `lp_data` from helpers.R with one change: it allows negative horizons (placebo leads).
+For horizons 0-3 it returns exactly the same rows as `lp_data`. Every group and gap is estimated on the rows
+where all four items are present, so the groups share one sample.
+
+```{r lp}
+lp_data_any <- function(panel, outcome_var, rise, fall, h) {
+  y <- panel %>% filter(!is.na(p5_01_national_accounts_sna), !is.na(p5_02_national_accounts_base),
+                        !is.na(p5_04_cpi_base_year), !is.na(p5_05_household_consumption)) %>%
+    select(country_code, year, value = all_of(outcome_var))
+  d <- panel %>%
+    select(country_code, year, rise = all_of(rise), fall = all_of(fall), all_of(lp_controls)) %>%
+    left_join(y %>% transmute(country_code, year = year - h, outcome = value), by = c("country_code", "year"))
+  if (h >= 0) d <- d %>% filter(year - 1 >= first_spi_year, year + h <= last_spi_year)
+  else        d <- d %>% filter(year + h >= first_spi_year, year <= last_spi_year)
+  d %>% filter(!is.na(outcome), !is.na(rise), !is.na(fall)) %>% filter(if_all(all_of(lp_controls), ~ !is.na(.x)))
+}
+fit_one <- function(d) {
+  m <- lm(lp_formula, data = d)
+  V <- vcovCL(m, cluster = d$country_code, type = "HC1")
+  tibble(term = c("rise", "fall"), estimate = coef(m)[c("rise", "fall")],
+         std_error = sqrt(diag(V))[c("rise", "fall")], n_obs = nobs(m), n_countries = n_distinct(d$country_code),
+         years_of_change = paste(range(d$year), collapse = "-")) %>%
+    mutate(p_value = 2 * pnorm(-abs(estimate / std_error)))
+}
+measures <- list(EIU = c("eiu_rise_3yr", "eiu_fall_3yr"), Polyarchy = c("polyarchy_rise_3yr", "polyarchy_fall_3yr"))
+lp <- bind_rows(lapply(names(measures), function(ms) bind_rows(lapply(c(groups, gaps), function(v)
+  bind_rows(lapply(c(placebo_horizons, lp_horizons), function(h) {
+    d <- lp_data_any(panel, v, measures[[ms]][1], measures[[ms]][2], h)
+    if (n_distinct(d$year) < 2 || nrow(d) < 30) return(NULL)
+    fit_one(d) %>% mutate(measure = ms, outcome = v, horizon = h, .before = 1)
+  }))))))
+write_csv(lp, "../results/tables/08_lp_group_estimates.csv")
+lp %>% filter(term == "fall") %>%
+  transmute(measure, outcome, horizon, est = round(estimate, 2), p = round(p_value, 3), n_obs) %>%
+  knitr::kable(caption = "Fall coefficients (falls coded negative: + means the outcome falls when democracy falls). Horizons -4 and -3 are placebo leads.")
+```
+
+### Equality test of the gap (country-clustered pairs bootstrap)
+
+```{r lp_bootstrap}
+lp_gap_bootstrap <- function(panel, gap_var, rise, fall, draws = bootstrap_draws, seed = random_seed) {
+  set.seed(seed)
+  hs <- c(placebo_horizons, lp_horizons)
+  datasets <- lapply(hs, function(h) lp_data_any(panel, gap_var, rise, fall, h)); names(datasets) <- hs
+  datasets <- datasets[sapply(datasets, function(d) n_distinct(d$year) >= 2 && nrow(d) >= 30)]
+  fit_coefs <- function(d, cluster_id = d$country_code) {   # same within-country demeaning as helpers.R
+    X <- model.matrix(lp_formula_within, d)[, -1, drop = FALSE]
+    Xw <- X - apply(X, 2, function(col) ave(col, cluster_id)); yw <- d$outcome - ave(d$outcome, cluster_id)
+    keep <- colSums(abs(Xw)) > 1e-10
+    lm.fit(Xw[, keep, drop = FALSE], yw)$coefficients[c("rise", "fall")]
+  }
+  point <- sapply(datasets, fit_coefs)
+  countries <- unique(panel$country_code)
+  rows_by_country <- lapply(datasets, function(d) split(seq_len(nrow(d)), d$country_code))
+  boot <- replicate(draws, {
+    pick <- sample(countries, length(countries), replace = TRUE)
+    sapply(names(datasets), function(k) {
+      pieces <- rows_by_country[[k]][pick]; idx <- unlist(pieces, use.names = FALSE)
+      dd <- datasets[[k]][idx, ]
+      if (length(unique(dd$year)) < 2) return(c(rise = NA, fall = NA))
+      tryCatch(fit_coefs(dd, rep(seq_along(pieces), lengths(pieces))), error = function(e) c(rise = NA, fall = NA))
+    })
+  }, simplify = FALSE)
+  bind_rows(lapply(names(datasets), function(k) bind_rows(lapply(c("fall", "rise"), function(term) {
+    g <- sapply(boot, function(m) m[term, k]); g <- g[!is.na(g)]
+    tibble(horizon = as.numeric(k), term = term, gap = point[term, k],
+           ci_low = unname(quantile(g, 0.025)), ci_high = unname(quantile(g, 0.975)),
+           bootstrap_se = sd(g), z_test_p_value = 2 * pnorm(-abs(point[term, k] / sd(g))), draws_used = length(g))
+  })))) %>% mutate(ci_excludes_zero = ci_low > 0 | ci_high < 0)
+}
+lp_gap <- bind_rows(lapply(names(measures), function(ms) bind_rows(lapply(names(gaps), function(g)
+  lp_gap_bootstrap(panel, gaps[[g]], measures[[ms]][1], measures[[ms]][2]) %>%
+    mutate(measure = ms, comparison = g, .before = 1)))))
+write_csv(lp_gap, "../results/tables/08_lp_gap_equality_test.csv")
+lp_gap %>% mutate(across(where(is.numeric), ~ round(.x, 2))) %>% knitr::kable()
+```
+
+## Callaway & Sant'Anna on erosion episodes
+
+Same countries as file 02 (all three pillars present 2016-2023, not already eroding in 2016), further kept to
+countries with all four items in every year, so both groups use the same countries.
+
+```{r cs}
+cs_sample <- panel %>%
+  filter(year >= first_spi_year, year <= last_spi_year, in_erosion_sample) %>%
+  group_by(country_code) %>%
+  filter(n() == last_spi_year - first_spi_year + 1,
+         all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra)), all(!is.na(log_gdppc)),
+         all(!is.na(growth_group) & !is.na(price_group))) %>%
+  ungroup() %>% mutate(country_id = as.integer(factor(country_code)))
+set.seed(random_seed)
+cs_fits <- lapply(setNames(c(groups, gaps), c(groups, gaps)), function(v) {
+  att <- att_gt(yname = v, tname = "year", idname = "country_id", gname = "erosion_onset_year",
+                xformla = cs_controls, data = cs_sample, control_group = "notyettreated", base_period = "universal",
+                bstrap = TRUE, biters = bootstrap_draws, clustervars = "country_id", print_details = FALSE)
+  aggte(att, type = "dynamic", min_e = cs_min_event_time, max_e = cs_max_event_time,
+        bstrap = TRUE, biters = bootstrap_draws, na.rm = TRUE)
+})
+cs <- bind_rows(lapply(names(cs_fits), function(v) { f <- cs_fits[[v]]
+  tibble(outcome = v, event_time = f$egt, estimate = f$att.egt, std_error = f$se.egt) })) %>%
+  mutate(p_value = 2 * pnorm(-abs(estimate / std_error)),
+         n_countries = n_distinct(cs_sample$country_code),
+         n_onsets = n_distinct(cs_sample$country_code[cs_sample$erosion_onset_year > 0]))
+write_csv(cs, "../results/tables/08_cs_group_estimates.csv")
+cs %>% mutate(across(c(estimate, std_error), ~ round(.x, 2)), p_value = round(p_value, 3)) %>% knitr::kable()
+```
+
+### Equality test of the gap (multiplier bootstrap, as Test C), all event times incl. pre-onset
+
+```{r cs_equality}
+set.seed(random_seed)
+n_units <- n_distinct(cs_sample$country_id)
+mammen <- function(n) { k <- sqrt(5); ifelse(runif(n) < (k + 1) / (2 * k), -(k - 1) / 2, (k + 1) / 2) }
+weights <- replicate(bootstrap_draws, mammen(n_units))
+pairs <- list(growth_vs_price = c("growth_group", "price_group"),
+              growth_vs_price_no_coicop = c("growth_group", "price_group_no_coicop"))
+cs_gap <- bind_rows(lapply(names(pairs), function(p) {
+  a <- cs_fits[[pairs[[p]][1]]]; o <- cs_fits[[pairs[[p]][2]]]
+  stopifnot(identical(a$egt, o$egt))
+  inf_gap <- a$inf.function$dynamic.inf.func.e - o$inf.function$dynamic.inf.func.e
+  bind_rows(lapply(seq_along(a$egt), function(j) {
+    gap <- a$att.egt[j] - o$att.egt[j]; se <- sd(colMeans(inf_gap[, j] * weights))
+    tibble(comparison = p, event_time = a$egt[j], gap = gap, ci_low = gap - 1.96 * se, ci_high = gap + 1.96 * se,
+           bootstrap_se = se, z_test_p_value = 2 * pnorm(-abs(gap / se)))
+  }))
+})) %>% mutate(ci_excludes_zero = ci_low > 0 | ci_high < 0,
+               period = ifelse(event_time < 0, "pre-onset (pre-trend check)", "post-onset"))
+write_csv(cs_gap, "../results/tables/08_cs_gap_equality_test.csv")
+cs_gap %>% mutate(across(where(is.numeric), ~ round(.x, 2))) %>% knitr::kable()
+```
+
+```{r figure, fig.width=9, fig.height=4.5}
+plot_d <- cs %>% filter(outcome %in% groups) %>%
+  mutate(outcome = factor(outcome, levels = groups,
+                          labels = c("Growth group (SNA + GDP base year)", "Price group (CPI base year + COICOP)",
+                                     "Price group without COICOP (CPI base year)")))
+p <- ggplot(plot_d, aes(event_time, estimate, colour = outcome)) +
+  geom_hline(yintercept = 0, colour = "grey50") + geom_vline(xintercept = -0.5, linetype = 2, colour = "grey60") +
+  geom_pointrange(aes(ymin = estimate - 1.96 * std_error, ymax = estimate + 1.96 * std_error),
+                  position = position_dodge(width = 0.45), size = 0.3) +
+  labs(x = "Years relative to onset of erosion", y = "Change vs year before onset (0-100 scale)", colour = NULL,
+       title = "Growth vs price statistics around the onset of democratic erosion (Callaway & Sant'Anna)",
+       caption = "95% CIs from the did package's country-level bootstrap. Reference year = -1.") +
+  theme_minimal(base_size = 10) + theme(legend.position = "bottom", legend.direction = "vertical")
+ggsave("../results/figures/08_growth_vs_price_cs.png", p, width = 9, height = 4.5, dpi = 200)
+p
+```
