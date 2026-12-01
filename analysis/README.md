@@ -26,3 +26,8 @@ measured at t-3 in the local projections and in the year before onset in Callawa
 (`lp_controls`, `cs_controls` in settings.R). Aid is not included (World Bank/OECD sites blocked from the
 build machine). `05_compare_controls.R` puts the previous run (`results/previous_run_gdp_at_t_only/`) and the
 current run side by side. `04_alt_dissemination.Rmd` keeps its original setup (log GDP per capita at t).
+
+`06_spi_subindicators.Rmd` breaks dissemination (P2) and infrastructure (P5) into their SPI sub-indicators and runs
+each through the same local projections and Callaway & Sant'Anna setup (interpretation aid, not one of the 9
+estimations). Its panel is built by `Rscript data_processing/build_spi_subindicator_panel.R` from
+`data/input_data/spi_index_2026-12-01.csv` (World Bank SPI_index.csv, downloaded 2026-12-01).

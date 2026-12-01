@@ -1,0 +1,115 @@
+---
+title: "06 SPI sub-indicators of dissemination (P2) and infrastructure (P5)"
+output: html_document
+---
+
+Which parts of the dissemination and infrastructure pillars drive the results of estimations 1-9?
+Each sub-indicator is run through the same three setups as the pillars: local projections on the EIU and
+Polyarchy 3-year rises and falls (country + year fixed effects, log GDP per capita and armed conflict at t-3),
+and Callaway & Sant'Anna on erosion episodes (same sample rules and covariates as file 02).
+Not part of the 9 estimations: a breakdown to help interpret them.
+
+All sub-indicators are on 0-100. Pillar 5 is the plain mean of its 10 items, so an item's estimate divided by 10
+is its share of the pillar estimate. Pillar 2 is the mean of 3 dimensions, so a dimension's estimate divided by 3
+is its share. Sub-indicators come from the World Bank SPI file downloaded 2026-12-01; the pillar scores in the
+main panel come from an earlier download, so the pillar is re-run here from the new file as a reference row.
+
+```{r setup, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source("../data_processing/settings.R")
+source("helpers.R")
+suppressPackageStartupMessages(library(did))
+panel <- read_csv("../data/output_datasets/spi_subindicator_panel.csv", show_col_types = FALSE)
+p5_items <- grep("^p5_[01][0-9]_", names(panel), value = TRUE)
+# Check: Pillar 5 without the two items whose coding jumped for most countries in 2021 (see table below)
+panel$p5_without_2021_jump_items <- rowMeans(panel[, setdiff(p5_items, c("p5_05_household_consumption", "p5_06_employment_status"))])
+p2_parts <- c("p2_d21_imf_standard", "p2_d22_openness", "p2_d22a_machine_readable", "p2_d22b_non_proprietary",
+              "p2_d22c_download_options", "p2_d22d_metadata", "p2_d22e_terms_of_use", "p2_d24_microdata_catalog")
+outcomes <- c(p2_pillar_current_spi = "p2_pillar_current_spi", setNames(p2_parts, p2_parts),
+              p5_pillar_current_spi = "p5_pillar_current_spi", setNames(p5_items, p5_items),
+              p5_without_2021_jump_items = "p5_without_2021_jump_items")
+```
+
+## How much each sub-indicator moves within countries
+
+A sub-indicator that rarely changes inside a country cannot show a response. `share_of_changes_in_top_year`
+flags coding jumps: if most of a sub-indicator's changes happen in one year for many countries at once,
+that looks like a change in how it is measured, not in the countries.
+
+```{r variation}
+variation <- bind_rows(lapply(outcomes, function(v) {
+  d <- panel %>% filter(year >= first_spi_year, year <= last_spi_year) %>%
+    select(country_code, year, value = all_of(v)) %>% arrange(country_code, year) %>%
+    group_by(country_code) %>% mutate(change = value - lag(value)) %>% ungroup()
+  ch <- d %>% filter(!is.na(change), change != 0)
+  top <- if (nrow(ch)) names(which.max(table(ch$year))) else NA
+  tibble(outcome = v, countries = n_distinct(d$country_code[!is.na(d$value)]),
+         distinct_values = n_distinct(na.omit(d$value)),
+         countries_that_ever_change = n_distinct(ch$country_code),
+         yearly_changes_up = sum(ch$change > 0), yearly_changes_down = sum(ch$change < 0),
+         top_change_year = top,
+         share_of_changes_in_top_year = if (nrow(ch)) round(max(table(ch$year)) / nrow(ch), 2) else NA,
+         mean_2016 = round(mean(d$value[d$year == 2016], na.rm = TRUE), 1),
+         mean_2023 = round(mean(d$value[d$year == 2023], na.rm = TRUE), 1))
+}))
+write_csv(variation, "../results/tables/06_subindicator_variation.csv")
+knitr::kable(variation)
+```
+
+## Local projections (EIU and Polyarchy)
+
+```{r lp}
+pillars <- outcomes   # helpers.R loops over `pillars`
+lp <- bind_rows(
+  run_lp_family(panel, rise = "eiu_rise_3yr", fall = "eiu_fall_3yr") %>% mutate(measure = "EIU", .before = 1),
+  run_lp_family(panel, rise = "polyarchy_rise_3yr", fall = "polyarchy_fall_3yr") %>% mutate(measure = "Polyarchy", .before = 1))
+write_csv(lp, "../results/tables/06_subindicator_lp_estimates.csv")
+lp %>% filter(term == "fall") %>%
+  transmute(measure, outcome = dimension, horizon, est = round(estimate, 2), p = round(p_value, 3), n_obs) %>%
+  knitr::kable(caption = "Fall coefficients (falls coded negative: + means the part falls when democracy falls)")
+```
+
+## Callaway & Sant'Anna on erosion episodes
+
+Same countries as file 02 (all three pillars present 2016-2023, not already eroding in 2016); for each
+sub-indicator, countries missing it in any year are dropped.
+
+```{r cs}
+base <- panel %>%
+  filter(year >= first_spi_year, year <= last_spi_year, in_erosion_sample) %>%
+  group_by(country_code) %>%
+  filter(n() == last_spi_year - first_spi_year + 1,
+         all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra)), all(!is.na(log_gdppc))) %>%
+  ungroup()
+set.seed(random_seed)
+cs <- bind_rows(lapply(names(outcomes), function(v) {
+  d <- base %>% group_by(country_code) %>% filter(all(!is.na(.data[[v]]))) %>% ungroup() %>%
+    mutate(country_id = as.integer(factor(country_code)))
+  att <- att_gt(yname = v, tname = "year", idname = "country_id", gname = "erosion_onset_year",
+                xformla = cs_controls, data = d, control_group = "notyettreated", base_period = "universal",
+                bstrap = TRUE, biters = bootstrap_draws, clustervars = "country_id", print_details = FALSE)
+  f <- aggte(att, type = "dynamic", min_e = cs_min_event_time, max_e = cs_max_event_time,
+             bstrap = TRUE, biters = bootstrap_draws, na.rm = TRUE)
+  tibble(outcome = v, event_time = f$egt, estimate = f$att.egt, std_error = f$se.egt,
+         n_countries = n_distinct(d$country_code),
+         n_onsets = n_distinct(d$country_code[d$erosion_onset_year > 0])) %>%
+    mutate(p_value = 2 * pnorm(-abs(estimate / std_error)))
+}))
+write_csv(cs, "../results/tables/06_subindicator_cs_estimates.csv")
+cs %>% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = round(p_value, 3)) %>%
+  select(outcome, event_time, estimate, p_value, n_countries, n_onsets) %>% knitr::kable()
+```
+
+```{r figure, fig.width=10, fig.height=8}
+p <- cs %>% filter(!grepl("pillar|without", outcome)) %>%
+  mutate(pillar = ifelse(grepl("^p2", outcome), "Dissemination (P2) parts", "Infrastructure (P5) items")) %>%
+  ggplot(aes(event_time, estimate)) +
+  geom_hline(yintercept = 0, colour = "grey50") + geom_vline(xintercept = -0.5, linetype = 2, colour = "grey60") +
+  geom_pointrange(aes(ymin = estimate - 1.96 * std_error, ymax = estimate + 1.96 * std_error), size = 0.2) +
+  facet_wrap(~outcome, ncol = 5) +
+  labs(x = "Years relative to onset of erosion", y = "Change vs year before onset (0-100 scale)",
+       title = "SPI sub-indicators around the onset of democratic erosion (Callaway & Sant'Anna)") +
+  theme_minimal(base_size = 9)
+ggsave("../results/figures/06_subindicator_cs_event_study.png", p, width = 10, height = 8, dpi = 200)
+p
+```
