@@ -21,7 +21,7 @@ Packages: dplyr, readr, tidyr, ggplot2, sandwich, rmarkdown, did (run with did 2
 `04_alt_dissemination.Rmd` re-runs the dissemination models with HRV (1980-2015) and ODIN (2015-2022)
 in place of SPI P2; its panel is built by `Rscript data_processing/build_alt_dissemination_panel.R`.
 
-Time-varying controls (added 2026-12-01): log GDP per capita, log population and armed conflict (UCDP/PRIO),
+Time-varying controls (added 2026-12-01): log GDP per capita and armed conflict (UCDP/PRIO; population dropped 2026-12-01),
 measured at t-3 in the local projections and in the year before onset in Callaway & Sant'Anna
 (`lp_controls`, `cs_controls` in settings.R). Aid is not included (World Bank/OECD sites blocked from the
 build machine). `05_compare_controls.R` puts the previous run (`results/previous_run_gdp_at_t_only/`) and the

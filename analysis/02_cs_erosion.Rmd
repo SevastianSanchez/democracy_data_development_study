@@ -9,7 +9,7 @@ around the onset of democratic erosion (V-Dem ERT autocratization episodes), Cal
 equality across dimensions.
 
 Design: onset year = first episode start year in 2017-2023. Controls = countries not yet eroding
-(including those that never erode in the window). Covariates: log GDP per capita, log population and armed conflict, taken from the year before onset (parallel trends conditional on them; doubly robust estimator).
+(including those that never erode in the window). Covariates: log GDP per capita and armed conflict, taken from the year before onset (parallel trends conditional on them; doubly robust estimator).
 Reference year = the year before onset ("universal" base period).
 Country and year effects: each estimate compares a country's change from its own pre-onset year with the
 change, over the same calendar years, in countries not yet eroding. Comparing each country with itself removes
@@ -31,7 +31,7 @@ cs_sample <- panel %>%
   group_by(country_code) %>%
   filter(n() == last_spi_year - first_spi_year + 1,
          all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra)),
-         all(!is.na(log_gdppc) & !is.na(log_pop))) %>%
+         all(!is.na(log_gdppc))) %>%
   ungroup() %>%
   mutate(country_id = as.integer(factor(country_code)))
 cat(n_distinct(cs_sample$country_code), "countries;",

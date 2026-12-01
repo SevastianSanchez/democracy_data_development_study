@@ -42,5 +42,5 @@ pillars <- c(dissemination  = "p2_services",
 # Local projections: values at t-3, the start of the 3-year change window.
 # Callaway & Sant'Anna: the did package takes covariates from the year before onset (base period).
 # Aid per capita is not included: the World Bank and OECD data sites are blocked from the build machine.
-lp_controls <- c("log_gdppc_t3", "log_pop_t3", "armed_conflict_t3")
-cs_controls <- ~ log_gdppc + log_pop + armed_conflict
+lp_controls <- c("log_gdppc_t3", "armed_conflict_t3")
+cs_controls <- ~ log_gdppc + armed_conflict
