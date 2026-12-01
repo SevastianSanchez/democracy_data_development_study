@@ -31,3 +31,7 @@ current run side by side. `04_alt_dissemination.Rmd` keeps its original setup (l
 each through the same local projections and Callaway & Sant'Anna setup (interpretation aid, not one of the 9
 estimations). Its panel is built by `Rscript data_processing/build_spi_subindicator_panel.R` from
 `data/input_data/spi_index_2026-12-01.csv` (World Bank SPI_index.csv, downloaded 2026-12-01).
+
+`07_national_accounts_checks.Rmd` follows up file 06 on the national accounts and CPI base-year items: rises vs falls,
+democratization episodes, and election timing (V-Dem v16 national election years,
+`data/input_data/vdem_national_election_years.csv`, extracted from the vdemdata GitHub package on 2026-12-01).

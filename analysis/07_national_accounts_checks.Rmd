@@ -1,0 +1,167 @@
+---
+title: "07 National accounts items: specific to backsliding? Election timing?"
+output: html_document
+---
+
+Follow-up to file 06 (interpretation aid, not one of the 9 estimations). Outcomes: the two national accounts
+items (newer UN System of National Accounts in use; recent GDP base year), the CPI base year item, Pillar 5,
+and Pillar 5 without the two items recoded in 2021. Same setup as before: country + year fixed effects,
+log GDP per capita and armed conflict as controls.
+
+1. Rises: local projection rise coefficients (EIU, Polyarchy), and Callaway & Sant'Anna on **democratization**
+   episodes (V-Dem ERT), the mirror image of the erosion episodes.
+2. Elections: V-Dem v16 national election year (lower chamber or presidential election held,
+   v2xel_elecparl / v2xel_elecpres). (a) Do item upgrades cluster around election years? (b) Do erosion onsets
+   cluster around election years? (c) Do the results survive election controls?
+
+```{r setup, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source("../data_processing/settings.R")
+source("helpers.R")
+suppressPackageStartupMessages(library(did))
+panel <- read_csv("../data/output_datasets/spi_subindicator_panel.csv", show_col_types = FALSE)
+p5_items <- grep("^p5_[01][0-9]_", names(panel), value = TRUE)
+panel$p5_without_2021_jump_items <- rowMeans(panel[, setdiff(p5_items, c("p5_05_household_consumption", "p5_06_employment_status"))])
+elections <- read_csv("../data/input_data/vdem_national_election_years.csv", show_col_types = FALSE) %>%
+  select(country_code, year, national_election)
+ert <- read_csv("../data/input_data/ert.csv", show_col_types = FALSE) %>%
+  transmute(country_code = country_text_id, year, dem_ep, dem_ep_start_year)
+panel <- panel %>% left_join(elections, by = c("country_code", "year")) %>%
+  left_join(ert, by = c("country_code", "year")) %>%
+  arrange(country_code, year) %>% group_by(country_code) %>%
+  mutate(national_election = coalesce(national_election, 0L),
+         election_t_minus1 = lag(national_election), election_t_plus1 = lead(national_election),
+         # any national election during the 3-year change window (t-3 to t)
+         election_in_window = as.integer((lag(national_election, 3) + lag(national_election, 2) +
+                                          lag(national_election, 1) + national_election) > 0)) %>% ungroup()
+outcomes <- c(sna_in_use = "p5_01_national_accounts_sna", gdp_base_year = "p5_02_national_accounts_base",
+              cpi_base_year = "p5_04_cpi_base_year", pillar5 = "p5_pillar_current_spi",
+              pillar5_without_2021_jump_items = "p5_without_2021_jump_items")
+```
+
+## 1a. Local projections: rises vs falls
+
+```{r lp_rises}
+pillars <- outcomes
+lp <- bind_rows(
+  run_lp_family(panel, "eiu_rise_3yr", "eiu_fall_3yr") %>% mutate(measure = "EIU", .before = 1),
+  run_lp_family(panel, "polyarchy_rise_3yr", "polyarchy_fall_3yr") %>% mutate(measure = "Polyarchy", .before = 1))
+write_csv(lp, "../results/tables/07_lp_rises_and_falls.csv")
+lp %>% transmute(measure, outcome = dimension, horizon, term, est = round(estimate, 2), p = round(p_value, 3),
+                 asym_p = round(asym_p_value, 3)) %>% knitr::kable(caption = "Rise: + means the item rises when democracy rises. Fall (coded negative): + means the item falls when democracy falls.")
+```
+
+## 1b. Callaway & Sant'Anna: democratization episodes
+
+Onset = first democratization episode start year in 2017-2023; countries already in a democratization episode
+in 2016 are left out; same country sample rules and covariates as file 02.
+
+```{r cs_dem}
+dem_onsets <- panel %>% filter(dem_ep == 1, dem_ep_start_year >= first_spi_year + 1, dem_ep_start_year <= last_spi_year) %>%
+  group_by(country_code) %>% summarise(dem_onset_year = min(dem_ep_start_year))
+already_dem_2016 <- panel %>% filter(year == first_spi_year, dem_ep == 1) %>% pull(country_code)
+fit_cs_on <- function(d, gname, xf = cs_controls) {
+  set.seed(random_seed)
+  bind_rows(lapply(names(outcomes), function(nm) {
+    v <- outcomes[[nm]]
+    dd <- d %>% group_by(country_code) %>% filter(all(!is.na(.data[[v]]))) %>% ungroup() %>%
+      mutate(country_id = as.integer(factor(country_code)))
+    att <- att_gt(yname = v, tname = "year", idname = "country_id", gname = gname, xformla = xf, data = dd,
+                  control_group = "notyettreated", base_period = "universal", bstrap = TRUE,
+                  biters = bootstrap_draws, clustervars = "country_id", print_details = FALSE)
+    f <- aggte(att, type = "dynamic", min_e = cs_min_event_time, max_e = cs_max_event_time, bstrap = TRUE,
+               biters = bootstrap_draws, na.rm = TRUE)
+    tibble(outcome = nm, event_time = f$egt, estimate = f$att.egt, std_error = f$se.egt,
+           n_countries = n_distinct(dd$country_code), n_onsets = n_distinct(dd$country_code[dd[[gname]] > 0])) %>%
+      mutate(p_value = 2 * pnorm(-abs(estimate / std_error)))
+  }))
+}
+dem_sample <- panel %>% filter(year >= first_spi_year, year <= last_spi_year, !country_code %in% already_dem_2016) %>%
+  left_join(dem_onsets, by = "country_code") %>% mutate(dem_onset_year = coalesce(dem_onset_year, 0)) %>%
+  group_by(country_code) %>%
+  filter(n() == last_spi_year - first_spi_year + 1, all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra)),
+         all(!is.na(log_gdppc))) %>% ungroup()
+cs_dem <- fit_cs_on(dem_sample, "dem_onset_year")
+write_csv(cs_dem, "../results/tables/07_cs_democratization.csv")
+cs_dem %>% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = round(p_value, 3)) %>% knitr::kable()
+```
+
+## 2a. Do item upgrades cluster around election years?
+
+Linear probability model: upgrade (item score goes up from t-1 to t) on national election in t-1, t, t+1,
+country + year fixed effects, country-clustered SEs. Years 2017-2023.
+
+```{r upgrades}
+up <- bind_rows(lapply(names(outcomes)[1:3], function(nm) {
+  v <- outcomes[[nm]]
+  d <- panel %>% arrange(country_code, year) %>% group_by(country_code) %>%
+    mutate(upgrade = as.integer(.data[[v]] > lag(.data[[v]])), downgrade = as.integer(.data[[v]] < lag(.data[[v]]))) %>%
+    ungroup() %>% filter(year >= first_spi_year + 1, year <= last_spi_year, !is.na(upgrade), !is.na(election_t_plus1))
+  bind_rows(lapply(c("upgrade", "downgrade"), function(y) {
+    m <- lm(as.formula(paste(y, "~ election_t_minus1 + national_election + election_t_plus1 + factor(year) + factor(country_code)")), d)
+    V <- vcovCL(m, cluster = d$country_code, type = "HC1")
+    k <- c("election_t_minus1", "national_election", "election_t_plus1")
+    tibble(outcome = nm, change = y, term = k, estimate = coef(m)[k], std_error = sqrt(diag(V))[k],
+           base_rate = mean(d[[y]]), n_events = sum(d[[y]])) %>% mutate(p_value = 2 * pnorm(-abs(estimate / std_error)))
+  }))
+}))
+write_csv(up, "../results/tables/07_upgrades_and_elections.csv")
+up %>% mutate(across(c(estimate, std_error, base_rate), ~round(.x, 3)), p_value = round(p_value, 3)) %>% knitr::kable()
+```
+
+## 2b. Do erosion onsets cluster around election years?
+
+```{r onsets}
+onset_years <- panel %>% filter(erosion_onset_year > 0, year == erosion_onset_year, in_erosion_sample)
+base_rate <- panel %>% filter(year >= 2017, year <= 2023) %>% summarise(r = mean(national_election)) %>% pull(r)
+onset_tab <- tibble(
+  onsets = nrow(onset_years),
+  share_with_election_in_onset_year = mean(onset_years$national_election),
+  share_with_election_in_year_before = mean(onset_years$election_t_minus1, na.rm = TRUE),
+  share_with_election_in_onset_year_or_before = mean(pmax(onset_years$national_election, onset_years$election_t_minus1)),
+  share_of_all_country_years_2017_2023_with_election = base_rate)
+write_csv(onset_tab, "../results/tables/07_erosion_onsets_and_elections.csv")
+knitr::kable(onset_tab, digits = 2)
+# EIU 3-year falls and elections in the window
+fall_tab <- panel %>% filter(year >= 2017, year <= 2023, !is.na(eiu_fall_3yr)) %>%
+  group_by(election_in_window) %>% summarise(country_years = n(), share_with_eiu_fall = mean(eiu_fall_3yr < 0),
+                                             mean_eiu_fall = mean(eiu_fall_3yr))
+knitr::kable(fall_tab, digits = 3)
+```
+
+## 2c. Do the results survive election controls?
+
+Local projections with two extra controls: any national election in the change window (t-3 to t) and a national
+election in the outcome year (t+h). Callaway & Sant'Anna on erosion with an extra covariate: national election in the
+year before onset (the base year).
+
+```{r election_controls}
+lp_controls_original <- lp_controls
+lp_data_el <- function(panel, pillar, rise, fall, h) {
+  d <- lp_data(panel, pillar, rise, fall, h)
+  d %>% left_join(panel %>% select(country_code, year, election_in_window), by = c("country_code", "year")) %>%
+    left_join(panel %>% transmute(country_code, year = year - h, election_outcome_year = national_election),
+              by = c("country_code", "year"))
+}
+lp_el <- bind_rows(lapply(c("EIU", "Polyarchy"), function(ms) {
+  rise <- if (ms == "EIU") "eiu_rise_3yr" else "polyarchy_rise_3yr"; fall <- sub("rise", "fall", rise)
+  bind_rows(lapply(names(outcomes), function(nm) bind_rows(lapply(lp_horizons, function(h) {
+    d <- lp_data_el(panel, outcomes[[nm]], rise, fall, h) %>% filter(!is.na(election_in_window), !is.na(election_outcome_year))
+    m <- lm(update(lp_formula, . ~ . + election_in_window + election_outcome_year), d)
+    V <- vcovCL(m, cluster = d$country_code, type = "HC1")
+    k <- c("rise", "fall", "election_in_window", "election_outcome_year")
+    tibble(measure = ms, outcome = nm, horizon = h, term = k, estimate = coef(m)[k], std_error = sqrt(diag(V))[k],
+           n_obs = nobs(m)) %>% mutate(p_value = 2 * pnorm(-abs(estimate / std_error)))
+  }))))
+}))
+write_csv(lp_el, "../results/tables/07_lp_with_election_controls.csv")
+lp_el %>% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = round(p_value, 3)) %>% knitr::kable()
+
+ero_sample <- panel %>% filter(year >= first_spi_year, year <= last_spi_year, in_erosion_sample) %>%
+  group_by(country_code) %>%
+  filter(n() == last_spi_year - first_spi_year + 1, all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra)),
+         all(!is.na(log_gdppc))) %>% ungroup()
+cs_ero_el <- fit_cs_on(ero_sample, "erosion_onset_year", xf = update(cs_controls, ~ . + national_election))
+write_csv(cs_ero_el, "../results/tables/07_cs_erosion_with_election_covariate.csv")
+cs_ero_el %>% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = round(p_value, 3)) %>% knitr::kable()
+```
