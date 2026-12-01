@@ -9,7 +9,8 @@ Hypotheses: H1, H2, H3 (size and timing by dimension) and H4 (falls vs rises). T
 the test of coefficient equality across dimensions.
 
 Model, for each pillar and each horizon h = 0..3:
-pillar score(t+h) = b_rise x rise(t-3 to t) + b_fall x fall(t-3 to t) + log GDP per capita(t) + country effects + year effects.
+pillar score(t+h) = b_rise x rise(t-3 to t) + b_fall x fall(t-3 to t) + log GDP per capita(t-3) + log population(t-3) + armed conflict(t-3) + country effects + year effects.
+Controls are measured at t-3, before the change window, so democracy cannot have moved them.
 Falls are coded negative, so a positive b_fall means a fall in democracy goes with a fall in the pillar.
 No lagged outcome control (Nickell bias with country fixed effects and few years). Standard errors are clustered by country. Settings (threshold, horizons, draws) are in data_processing/settings.R.
 

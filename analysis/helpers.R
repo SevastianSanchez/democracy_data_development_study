@@ -11,22 +11,26 @@ load_analysis_panel <- function() {
 # Outcome: the pillar SCORE at t+h (level). Country fixed effects absorb each country's usual level.
 # No lagged outcome as a control: with country fixed effects and only 4-7 years per country it would
 # be biased (Nickell 1981). Sample kept to t >= 2017 so it matches the earlier runs.
-# Regressors: rise and fall in democracy from t-3 to t, log GDP per capita at t, country and year fixed effects.
+# Regressors: rise and fall in democracy from t-3 to t, controls measured at t-3 (lp_controls in settings.R),
+# country and year fixed effects.
 lp_data <- function(panel, pillar, rise, fall, h) {
   y <- panel %>% select(country_code, year, value = all_of(pillar))
   panel %>%
-    select(country_code, year, rise = all_of(rise), fall = all_of(fall), log_gdppc) %>%
+    select(country_code, year, rise = all_of(rise), fall = all_of(fall), all_of(lp_controls)) %>%
     left_join(y %>% transmute(country_code, year = year - h, y_lead = value), by = c("country_code", "year")) %>%
     left_join(y %>% transmute(country_code, year = year + 1, y_before = value), by = c("country_code", "year")) %>%
     mutate(outcome = y_lead) %>%
     filter(year - 1 >= first_spi_year, year + h <= last_spi_year) %>%
-    filter(!is.na(outcome), !is.na(rise), !is.na(fall), !is.na(log_gdppc))
+    filter(!is.na(outcome), !is.na(rise), !is.na(fall)) %>%
+    filter(if_all(all_of(lp_controls), ~ !is.na(.x)))
 }
 
-lp_formula <- outcome ~ rise + fall + log_gdppc + factor(year) + factor(country_code)
+lp_formula <- as.formula(paste("outcome ~ rise + fall +", paste(lp_controls, collapse = " + "),
+                               "+ factor(year) + factor(country_code)"))
 # Same model without the country dummies; country effects are removed by demeaning within country
 # (identical estimates, much faster; used inside the bootstrap).
-lp_formula_within <- outcome ~ rise + fall + log_gdppc + factor(year)
+lp_formula_within <- as.formula(paste("outcome ~ rise + fall +", paste(lp_controls, collapse = " + "),
+                                      "+ factor(year)"))
 
 # One local projection with country-clustered standard errors, plus the H4 test
 # (is the coefficient on falls equal to the coefficient on rises?).

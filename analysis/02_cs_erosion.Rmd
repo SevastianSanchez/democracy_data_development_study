@@ -9,7 +9,7 @@ around the onset of democratic erosion (V-Dem ERT autocratization episodes), Cal
 equality across dimensions.
 
 Design: onset year = first episode start year in 2017-2023. Controls = countries not yet eroding
-(including those that never erode in the window). No covariates (unconditional parallel trends).
+(including those that never erode in the window). Covariates: log GDP per capita, log population and armed conflict, taken from the year before onset (parallel trends conditional on them; doubly robust estimator).
 Reference year = the year before onset ("universal" base period).
 Country and year effects: each estimate compares a country's change from its own pre-onset year with the
 change, over the same calendar years, in countries not yet eroding. Comparing each country with itself removes
@@ -30,7 +30,8 @@ cs_sample <- panel %>%
   filter(year >= first_spi_year, year <= last_spi_year, in_erosion_sample) %>%
   group_by(country_code) %>%
   filter(n() == last_spi_year - first_spi_year + 1,
-         all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra))) %>%
+         all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra)),
+         all(!is.na(log_gdppc) & !is.na(log_pop))) %>%
   ungroup() %>%
   mutate(country_id = as.integer(factor(country_code)))
 cat(n_distinct(cs_sample$country_code), "countries;",
@@ -45,7 +46,7 @@ knitr::kable(cs_sample %>% distinct(country_code, erosion_onset_year) %>% filter
 set.seed(random_seed)
 fit_cs <- function(pillar) {
   att <- att_gt(yname = pillar, tname = "year", idname = "country_id", gname = "erosion_onset_year",
-                data = cs_sample, control_group = "notyettreated", base_period = "universal",
+                xformla = cs_controls, data = cs_sample, control_group = "notyettreated", base_period = "universal",
                 bstrap = TRUE, biters = bootstrap_draws, clustervars = "country_id", print_details = FALSE)
   aggte(att, type = "dynamic", min_e = cs_min_event_time, max_e = cs_max_event_time,
         bstrap = TRUE, biters = bootstrap_draws, na.rm = TRUE)

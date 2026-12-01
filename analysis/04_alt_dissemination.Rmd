@@ -19,6 +19,7 @@ countries already eroding in the first year left out, balanced sample).
 ```{r setup, message=FALSE}
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 source("../data_processing/settings.R")
+lp_controls <- "log_gdppc"   # this file keeps its original setup: log GDP per capita at t
 source("helpers.R")
 suppressPackageStartupMessages(library(did))
 alt <- read_csv("../data/output_datasets/alt_dissemination_panel.csv", show_col_types = FALSE)

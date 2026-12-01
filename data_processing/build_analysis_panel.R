@@ -56,10 +56,29 @@ onsets <- episodes %>%
   group_by(country_code) %>%
   summarise(erosion_onset_year = min(aut_ep_start_yr), .groups = "drop")
 
-# 4. Assemble -------------------------------------------------------------------
+# 4. Time-varying controls ----------------------------------------------------------
+# Armed conflict: 1 if the country's government is a primary party to a UCDP/PRIO armed conflict
+# (25+ battle deaths) that year (data/input_data/ucdp_armed_conflict_country_year.csv, built from the
+# UCDP/PRIO Armed Conflict Dataset copy in the peacesciencer R package, 1946-2024).
+conflict <- read_csv("data/input_data/ucdp_armed_conflict_country_year.csv", show_col_types = FALSE) %>%
+  select(country_code, year, armed_conflict)
+# Population is missing for 2023 in merged_exclusive.csv; 2023 gets the 2022 value (same for GDP if missing).
+# Only the Callaway & Sant'Anna sample needs it (to keep the panel balanced); local projections use t-3 values.
+controls <- merged %>% select(country_code, year, log_gdppc, log_pop) %>%
+  group_by(country_code) %>% arrange(year) %>%
+  mutate(log_pop = ifelse(year == 2023 & is.na(log_pop), lag(log_pop), log_pop),
+         log_gdppc = ifelse(year == 2023 & is.na(log_gdppc), lag(log_gdppc), log_gdppc)) %>% ungroup() %>%
+  left_join(conflict, by = c("country_code", "year")) %>%
+  mutate(armed_conflict = ifelse(is.na(armed_conflict), 0L, armed_conflict))
+controls_t3 <- controls %>% transmute(country_code, year = year + 3, log_gdppc_t3 = log_gdppc,
+                                      log_pop_t3 = log_pop, armed_conflict_t3 = armed_conflict)
+
+# 5. Assemble -------------------------------------------------------------------
 analysis_panel <- merged %>%
-  select(country_name, country_code, year, income_level, log_gdppc,
+  select(country_name, country_code, year, income_level,
          spi_comp, p2_services, p4_sources, p5_infra) %>%
+  left_join(controls, by = c("country_code", "year")) %>%
+  left_join(controls_t3, by = c("country_code", "year")) %>%
   left_join(democracy, by = c("country_code", "year")) %>%
   left_join(onsets, by = "country_code") %>%
   mutate(already_eroding_in_2016 = country_code %in% already_eroding,
@@ -69,7 +88,7 @@ analysis_panel <- merged %>%
          erosion_onset_year = ifelse(already_eroding_in_2016, 0, erosion_onset_year)) %>%
   arrange(country_code, year)
 
-# 5. Checks (stop the run if something is off) ------------------------------------
+# 6. Checks (stop the run if something is off) ------------------------------------
 stopifnot(
   nrow(analysis_panel) == nrow(merged),                                   # joins added/dropped no rows
   !any(duplicated(analysis_panel[c("country_code", "year")])),
