@@ -41,3 +41,7 @@ base year) and its price items (CPI base year + COICOP; and CPI base year alone,
 in the same three setups (EIU and Polyarchy local projections, Callaway & Sant'Anna on erosion). Equality test of the gap
 with the same bootstraps as Tests A-C; pre-trends from C&S event times -3/-2 and local projection placebo leads (outcome at t-4, t-3).
 Interpretation aid, not one of the 9 estimations.
+
+`09_growth_vs_price_robustness.Rmd` checks file 08's erosion gap: leave one eroding country out, and alternative erosion
+dating (ERT episodes with a Polyarchy decline of at least 0.15; simple yearly-decline rules on Polyarchy and on EIU).
+ODIN category scores (National Accounts vs Price Indexes) could not be added: the ODIN site is blocked from the build machine.

@@ -1,0 +1,199 @@
+---
+title: "09 Robustness of the growth vs price gap after erosion onset"
+output: html_document
+---
+
+File 08 found that, after the onset of democratic erosion, Pillar 5's growth items (newer UN SNA in use + recent
+national accounts base year) pull ahead of the CPI base year item (gap about +20 at t+1 and +33 at t+2).
+This file checks whether that holds up. Interpretation aid, not one of the 9 estimations.
+
+1. **Leave one country out**: drop each eroding country in turn and re-estimate.
+2. **Alternative erosion dating**: stricter ERT episodes, and simple decline rules on V-Dem Polyarchy and on EIU.
+
+Setup as in files 02 and 08: Callaway & Sant'Anna, not-yet-treated controls, universal base period (reference
+year -1), log GDP per capita and armed conflict as covariates (year before onset), -3 to +3. The outcome is the gap
+itself (growth group minus price group). Because the doubly robust estimator is linear in the outcome, the
+estimate on the gap equals the difference of the two group estimates on the same sample (checked against file 08).
+
+The independent check with ODIN's National Accounts vs Price Indexes category scores could not be run: the ODIN
+site (odin.opendatawatch.com) is blocked from the build machine, and the ODIN files in `data/input_data/odin`
+hold only overall, coverage and openness scores, not category scores.
+
+```{r setup, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source("../data_processing/settings.R")
+source("helpers.R")
+suppressPackageStartupMessages(library(did))
+panel <- read_csv("../data/output_datasets/spi_subindicator_panel.csv", show_col_types = FALSE) %>%
+  mutate(growth_group = (p5_01_national_accounts_sna + p5_02_national_accounts_base) / 2,
+         price_group  = (p5_04_cpi_base_year + p5_05_household_consumption) / 2,
+         gap_growth_minus_price           = growth_group - price_group,
+         gap_growth_minus_price_no_coicop = growth_group - p5_04_cpi_base_year)
+gaps <- c(growth_vs_price_no_coicop = "gap_growth_minus_price_no_coicop",
+          growth_vs_price = "gap_growth_minus_price")
+
+# Countries with all SPI pillars, controls and the four items in every year 2016-2023 (file 08's rule,
+# before the erosion-sample filter, which depends on the dating used).
+complete_countries <- panel %>% filter(year >= first_spi_year, year <= last_spi_year) %>%
+  group_by(country_code) %>%
+  filter(n() == last_spi_year - first_spi_year + 1,
+         all(!is.na(p2_services) & !is.na(p4_sources) & !is.na(p5_infra)), all(!is.na(log_gdppc)),
+         all(!is.na(growth_group) & !is.na(price_group))) %>% pull(country_code) %>% unique()
+
+# One C&S run on one outcome. onsets: tibble(country_code, onset) with 0 = never; excluded: countries left out.
+run_cs <- function(outcome, onsets, excluded = character(0), bootstrap = TRUE) {
+  d <- panel %>% filter(year >= first_spi_year, year <= last_spi_year, country_code %in% complete_countries,
+                        !country_code %in% excluded) %>%
+    select(-erosion_onset_year) %>% left_join(onsets, by = "country_code") %>%
+    mutate(onset = coalesce(onset, 0), country_id = as.integer(factor(country_code)))
+  set.seed(random_seed)
+  att <- att_gt(yname = outcome, tname = "year", idname = "country_id", gname = "onset", xformla = cs_controls,
+                data = d, control_group = "notyettreated", base_period = "universal",
+                bstrap = bootstrap, biters = bootstrap_draws, clustervars = "country_id", print_details = FALSE)
+  f <- aggte(att, type = "dynamic", min_e = cs_min_event_time, max_e = cs_max_event_time,
+             bstrap = bootstrap, biters = bootstrap_draws, na.rm = TRUE)
+  tibble(event_time = f$egt, estimate = f$att.egt, std_error = f$se.egt,
+         n_countries = n_distinct(d$country_code), n_onsets = n_distinct(d$country_code[d$onset > 0])) %>%
+    mutate(ci_low = estimate - 1.96 * std_error, ci_high = estimate + 1.96 * std_error,
+           p_value = 2 * pnorm(-abs(estimate / std_error)))
+}
+baseline_onsets <- panel %>% distinct(country_code, onset = erosion_onset_year)
+baseline_excluded <- panel %>% filter(!in_erosion_sample) %>% pull(country_code) %>% unique()
+```
+
+## 1. Leave one eroding country out
+
+Analytic standard errors from the did package (no bootstrap) to keep 2 x 26 runs fast; the full-sample row uses
+the same, so rows are comparable.
+
+```{r loo}
+treated <- baseline_onsets %>% filter(onset > 0, country_code %in% complete_countries,
+                                      !country_code %in% baseline_excluded) %>% pull(country_code)
+loo <- bind_rows(lapply(names(gaps), function(g) bind_rows(
+  run_cs(gaps[[g]], baseline_onsets, baseline_excluded, bootstrap = FALSE) %>% mutate(dropped = "none (full sample)"),
+  bind_rows(lapply(treated, function(cc)
+    run_cs(gaps[[g]], baseline_onsets, c(baseline_excluded, cc), bootstrap = FALSE) %>% mutate(dropped = cc)))) %>%
+  mutate(comparison = g, .before = 1)))
+write_csv(loo, "../results/tables/09_leave_one_out.csv")
+loo_summary <- loo %>% filter(event_time %in% c(1, 2)) %>%
+  group_by(comparison, event_time) %>%
+  summarise(full_sample = estimate[dropped == "none (full sample)"],
+            min_estimate = min(estimate[dropped != "none (full sample)"]),
+            dropped_at_min = dropped[dropped != "none (full sample)"][which.min(estimate[dropped != "none (full sample)"])],
+            max_estimate = max(estimate[dropped != "none (full sample)"]),
+            dropped_at_max = dropped[dropped != "none (full sample)"][which.max(estimate[dropped != "none (full sample)"])],
+            runs_with_p_below_05 = sum(p_value[dropped != "none (full sample)"] < 0.05),
+            runs = sum(dropped != "none (full sample)"), .groups = "drop")
+write_csv(loo_summary, "../results/tables/09_leave_one_out_summary.csv")
+knitr::kable(loo_summary, digits = 2)
+```
+
+```{r loo_figure, fig.width=10, fig.height=6}
+p <- loo %>% filter(event_time %in% c(1, 2)) %>%
+  mutate(dropped = factor(dropped, levels = c("none (full sample)", sort(treated))),
+         event_time = paste0("t+", event_time)) %>%
+  ggplot(aes(estimate, dropped, colour = dropped == "none (full sample)")) +
+  geom_vline(xintercept = 0, colour = "grey50") +
+  geom_pointrange(aes(xmin = ci_low, xmax = ci_high), size = 0.2) +
+  facet_grid(~ comparison + event_time) + scale_colour_manual(values = c("grey20", "red"), guide = "none") +
+  labs(x = "Gap: growth items minus price items (0-100 scale), 95% CI", y = "Eroding country dropped",
+       title = "Leave one eroding country out") + theme_minimal(base_size = 9)
+ggsave("../results/figures/09_leave_one_out.png", p, width = 10, height = 6, dpi = 200)
+p
+```
+
+## 2. Alternative erosion dating
+
+- **ERT (baseline)**: V-Dem Episodes of Regime Transformation, as in file 02.
+- **ERT, strict**: only ERT episodes whose Polyarchy decline from the year before the episode to its lowest point
+  (through 2024) is at least 0.15 (ERT's own minimum is 0.10). Weaker ERT onsets are left out of the sample
+  (they are eroding, so they are not clean controls).
+- **Polyarchy rule, loose**: onset = first year 2017-2023 with a yearly fall of at least 0.01 that adds up to a fall
+  of at least 0.05 within 3 years (counted from the year before).
+- **Polyarchy rule, strict**: yearly fall of at least 0.02 adding up to at least 0.10 within 3 years.
+- **EIU rule**: yearly fall of at least 0.1 EIU points adding up to at least 0.5 within 3 years (EIU 0-10 scale).
+  A different source from V-Dem, so the dating is independent of ERT.
+
+For the three rules, countries whose first qualifying fall started in 2013-2016 are left out, as already eroding
+(the same logic as file 02). Polyarchy is from `ert.csv` (through 2024); EIU from the panel (through 2023).
+
+```{r dating}
+ert <- read_csv("../data/input_data/ert.csv", show_col_types = FALSE) %>%
+  transmute(country_code = country_text_id, year, polyarchy = v2x_polyarchy, aut_ep, aut_ep_start_year,
+            aut_pre_ep_year)
+# ERT strict: decline from pre-episode year to the episode's lowest point
+ert_eps <- ert %>% filter(aut_ep == 1) %>% group_by(country_code, aut_ep_start_year) %>%
+  summarise(min_during = min(polyarchy, na.rm = TRUE), .groups = "drop") %>%
+  left_join(ert %>% transmute(country_code, aut_ep_start_year = year + 1, pre_level = polyarchy),
+            by = c("country_code", "aut_ep_start_year")) %>%
+  mutate(total_decline = pre_level - min_during)
+strict_ert_onsets <- baseline_onsets %>% filter(onset > 0) %>%
+  left_join(ert_eps, by = c("country_code", "onset" = "aut_ep_start_year"))
+ert_strict <- list(onsets = baseline_onsets %>% mutate(onset = ifelse(country_code %in%
+                     strict_ert_onsets$country_code[strict_ert_onsets$total_decline >= 0.15], onset, 0)),
+                   excluded = c(baseline_excluded, strict_ert_onsets$country_code[strict_ert_onsets$total_decline < 0.15]))
+
+# Rule-based dating on a yearly series: first year t with x[t] - x[t-1] <= -start and
+# min(x[t..t+window-1]) - x[t-1] <= -cumulative
+rule_onsets <- function(series, start, cumulative, window = 3) {
+  series %>% arrange(country_code, year) %>% group_by(country_code) %>%
+    group_modify(~ {
+      x <- setNames(.x$value, .x$year); yrs <- as.integer(names(x))
+      hit <- sapply(yrs, function(t) {
+        if (!(t - 1) %in% yrs || is.na(x[as.character(t)]) || is.na(x[as.character(t - 1)])) return(FALSE)
+        if (x[as.character(t)] - x[as.character(t - 1)] > -start) return(FALSE)
+        ahead <- x[as.character(intersect(t:(t + window - 1), yrs))]
+        min(ahead, na.rm = TRUE) - x[as.character(t - 1)] <= -cumulative
+      })
+      tibble(first_onset = if (any(hit)) min(yrs[hit & yrs >= 2013]) else NA_real_)
+    }) %>% ungroup() %>% mutate(first_onset = ifelse(is.infinite(first_onset), NA, first_onset))
+}
+make_rule <- function(series, start, cumulative) {
+  o <- rule_onsets(series, start, cumulative)
+  list(onsets = o %>% transmute(country_code, onset = ifelse(!is.na(first_onset) & first_onset >= 2017 &
+                                                               first_onset <= last_spi_year, first_onset, 0)),
+       excluded = o$country_code[!is.na(o$first_onset) & o$first_onset <= first_spi_year])
+}
+poly_series <- ert %>% filter(year >= 2010) %>% transmute(country_code, year, value = polyarchy)
+eiu_series  <- panel %>% filter(year >= 2010) %>% transmute(country_code, year, value = eiu_score)
+datings <- list(
+  "ERT (baseline)"          = list(onsets = baseline_onsets, excluded = baseline_excluded),
+  "ERT, strict (>= 0.15)"   = ert_strict,
+  "Polyarchy rule, loose"   = make_rule(poly_series, 0.01, 0.05),
+  "Polyarchy rule, strict"  = make_rule(poly_series, 0.02, 0.10),
+  "EIU rule"                = make_rule(eiu_series, 0.1, 0.5))
+alt <- bind_rows(lapply(names(datings), function(nm) bind_rows(lapply(names(gaps), function(g)
+  run_cs(gaps[[g]], datings[[nm]]$onsets, datings[[nm]]$excluded) %>% mutate(dating = nm, comparison = g, .before = 1)))))
+write_csv(alt, "../results/tables/09_alternative_dating.csv")
+# Overlap of onsets with the baseline
+overlap <- bind_rows(lapply(names(datings), function(nm) {
+  o <- datings[[nm]]$onsets %>% filter(onset > 0, country_code %in% complete_countries,
+                                       !country_code %in% datings[[nm]]$excluded)
+  b <- baseline_onsets %>% filter(onset > 0, country_code %in% complete_countries, !country_code %in% baseline_excluded)
+  tibble(dating = nm, onsets = nrow(o), also_baseline_onsets = sum(o$country_code %in% b$country_code),
+         same_onset_year = sum(paste(o$country_code, o$onset) %in% paste(b$country_code, b$onset)))
+}))
+write_csv(overlap, "../results/tables/09_alternative_dating_overlap.csv")
+knitr::kable(overlap)
+alt %>% filter(comparison == "growth_vs_price_no_coicop") %>%
+  transmute(dating, event_time, estimate = round(estimate, 1), ci = paste0("[", round(ci_low, 1), ", ", round(ci_high, 1), "]"),
+            p = round(p_value, 3), n_countries, n_onsets) %>%
+  knitr::kable(caption = "Gap: growth items minus CPI base year (bootstrap CIs)")
+alt %>% filter(comparison == "growth_vs_price") %>%
+  transmute(dating, event_time, estimate = round(estimate, 1), ci = paste0("[", round(ci_low, 1), ", ", round(ci_high, 1), "]"),
+            p = round(p_value, 3), n_countries, n_onsets) %>%
+  knitr::kable(caption = "Gap: growth items minus price items incl. COICOP (bootstrap CIs)")
+```
+
+```{r dating_figure, fig.width=10, fig.height=4.5}
+p <- alt %>% mutate(dating = factor(dating, levels = names(datings))) %>%
+  ggplot(aes(event_time, estimate, colour = dating)) +
+  geom_hline(yintercept = 0, colour = "grey50") + geom_vline(xintercept = -0.5, linetype = 2, colour = "grey60") +
+  geom_pointrange(aes(ymin = ci_low, ymax = ci_high), position = position_dodge(width = 0.6), size = 0.2) +
+  facet_wrap(~ comparison) +
+  labs(x = "Years relative to onset of erosion", y = "Gap: growth minus price items (0-100)", colour = NULL,
+       title = "Growth vs price gap under alternative erosion dating") +
+  theme_minimal(base_size = 10) + theme(legend.position = "bottom")
+ggsave("../results/figures/09_alternative_dating.png", p, width = 10, height = 4.5, dpi = 200)
+p
+```
