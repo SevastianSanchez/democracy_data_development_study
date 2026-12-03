@@ -1,0 +1,72 @@
+figure,group,indicator,year,value
+A1,Eroding countries,Growth statistics (national accounts),2016,42.30769230769231
+A1,Eroding countries,Online microdata catalog,2016,65.38461538461539
+A1,Eroding countries,Dissemination (Pillar 2),2016,47.720512820512816
+A1,Eroding countries,Data sources (Pillar 4),2016,45.56025641025641
+A1,Eroding countries,CPI base year,2016,46.15384615384615
+A1,Eroding countries,Infrastructure (Pillar 5),2016,40.96153846153846
+A1,Eroding countries,Overall SPI,2016,55.777307692307694
+A1,Eroding countries,Growth statistics (national accounts),2023,70.1923076923077
+A1,Eroding countries,Online microdata catalog,2023,76.92307692307692
+A1,Eroding countries,Dissemination (Pillar 2),2023,66.57051282051282
+A1,Eroding countries,Data sources (Pillar 4),2023,52.625
+A1,Eroding countries,CPI base year,2023,51.92307692307692
+A1,Eroding countries,Infrastructure (Pillar 5),2023,67.6923076923077
+A1,Eroding countries,Overall SPI,2023,70.58991987179488
+A1,Non-eroding countries,Growth statistics (national accounts),2016,59
+A1,Non-eroding countries,Online microdata catalog,2016,53
+A1,Non-eroding countries,Dissemination (Pillar 2),2016,48.60733333333333
+A1,Non-eroding countries,Data sources (Pillar 4),2016,55.284083333333335
+A1,Non-eroding countries,CPI base year,2016,50.5
+A1,Non-eroding countries,Infrastructure (Pillar 5),2016,56.15
+A1,Non-eroding countries,Overall SPI,2016,61.65855833333334
+A1,Non-eroding countries,Growth statistics (national accounts),2023,77.25
+A1,Non-eroding countries,Online microdata catalog,2023,89
+A1,Non-eroding countries,Dissemination (Pillar 2),2023,73.85666666666665
+A1,Non-eroding countries,Data sources (Pillar 4),2023,62.65083333333333
+A1,Non-eroding countries,CPI base year,2023,57
+A1,Non-eroding countries,Infrastructure (Pillar 5),2023,73.15
+A1,Non-eroding countries,Overall SPI,2023,75.0447625
+A2 (average),Eroding countries,Infrastructure (Pillar 5),-3,0.6718750000000013
+A2 (average),Eroding countries,Infrastructure (Pillar 5),-2,-0.1391304347826085
+A2 (average),Eroding countries,Infrastructure (Pillar 5),-1,0
+A2 (average),Eroding countries,Infrastructure (Pillar 5),0,1.9211538461538455
+A2 (average),Eroding countries,Infrastructure (Pillar 5),1,4.961999999999998
+A2 (average),Eroding countries,Infrastructure (Pillar 5),2,4.9630434782608654
+A2 (average),Eroding countries,Infrastructure (Pillar 5),3,5.857142857142851
+A2 (average),Eroding countries,Dissemination (Pillar 2),-3,1.6858333333333362
+A2 (average),Eroding countries,Dissemination (Pillar 2),-2,-2.96272463768116
+A2 (average),Eroding countries,Dissemination (Pillar 2),-1,0
+A2 (average),Eroding countries,Dissemination (Pillar 2),0,-1.4180769230769252
+A2 (average),Eroding countries,Dissemination (Pillar 2),1,-3.29662666666667
+A2 (average),Eroding countries,Dissemination (Pillar 2),2,-3.2991449275362363
+A2 (average),Eroding countries,Dissemination (Pillar 2),3,-4.693507936507938
+A2 (average),Eroding countries,Growth minus CPI base year,-3,-2.640625
+A2 (average),Eroding countries,Growth minus CPI base year,-2,4.423913043478261
+A2 (average),Eroding countries,Growth minus CPI base year,-1,0
+A2 (average),Eroding countries,Growth minus CPI base year,0,4.75
+A2 (average),Eroding countries,Growth minus CPI base year,1,21.08
+A2 (average),Eroding countries,Growth minus CPI base year,2,33.78260869565217
+A2 (average),Eroding countries,Growth minus CPI base year,3,20.654761904761905
+A5,Eroding countries,Online microdata catalog (dissemination),NA,11.538461538461533
+A5,Eroding countries,System of National Accounts in use,NA,42.3076923076923
+A5,Eroding countries,National accounts base year,NA,13.46153846153846
+A5,Eroding countries,Industry classification,NA,9.61538461538462
+A5,Eroding countries,CPI base year,NA,5.7692307692307665
+A5,Eroding countries,Household consumption classification (COICOP),NA,46.15384615384616
+A5,Eroding countries,Employment status classification,NA,76.92307692307692
+A5,Eroding countries,Government finance statistics,NA,25.000000000000004
+A5,Eroding countries,Financial soundness indicators,NA,21.153846153846157
+A5,Eroding countries,Monetary and financial statistics,NA,26.923076923076934
+A5,Eroding countries,Statistical business process model (GSBPM),NA,0
+A5,Non-eroding countries,Online microdata catalog (dissemination),NA,36
+A5,Non-eroding countries,System of National Accounts in use,NA,23.5
+A5,Non-eroding countries,National accounts base year,NA,13
+A5,Non-eroding countries,Industry classification,NA,3.5
+A5,Non-eroding countries,CPI base year,NA,6.5
+A5,Non-eroding countries,Household consumption classification (COICOP),NA,22
+A5,Non-eroding countries,Employment status classification,NA,62
+A5,Non-eroding countries,Government finance statistics,NA,2.5
+A5,Non-eroding countries,Financial soundness indicators,NA,8.5
+A5,Non-eroding countries,Monetary and financial statistics,NA,16
+A5,Non-eroding countries,Statistical business process model (GSBPM),NA,9

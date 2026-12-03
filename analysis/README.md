@@ -45,3 +45,11 @@ Interpretation aid, not one of the 9 estimations.
 `09_growth_vs_price_robustness.Rmd` checks file 08's erosion gap: leave one eroding country out, and alternative erosion
 dating (ERT episodes with a Polyarchy decline of at least 0.15; simple yearly-decline rules on Polyarchy and on EIU).
 ODIN category scores (National Accounts vs Price Indexes) could not be added: the ODIN site is blocked from the build machine.
+
+`10_appendix_figures.R` (plain R script, `Rscript analysis/10_appendix_figures.R` from the repository root) draws the six
+descriptive figures for the research note's appendix (no models): A1 slope chart 2016 vs 2023, A2 spaghetti plot of
+country paths around onset, A3 Sankey of EIU regime types 2016-2019-2023, A4 Sankey of national accounts and CPI base-year
+scores before and after onset, A5 bars of item changes, A6 onsets by year. Same sample rule as file 02 (126 countries,
+26 onsets). Style follows the Data Viz class palette. Sankeys are drawn with plain ggplot2 polygons (no ggalluvial).
+Packages: dplyr, tidyr, readr, ggplot2, ggrepel, scales, stringr. Outputs: `results/figures/appendix/`,
+`results/tables/10_appendix_figure_data.csv`.
