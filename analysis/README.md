@@ -2,7 +2,11 @@
 
 Run from the repository root, in this order:
 
-1. `Rscript data_processing/build_analysis_panel.R` builds `data/output_datasets/analysis_panel.csv` from `merged_exclusive.csv`.
+1. `Rscript data_processing/build_analysis_panel.R` builds `data/output_datasets/analysis_panel.csv` from `merged_full_NEW.csv`.
+   Sample rule (2026-12-04): every country with an SPI Pillar 2, 4 or 5 score in 2016-2023; the old SDG and SPI-composite
+   coverage filters are dropped. Erosion models also require V-Dem coverage in every SPI year. Panel: 191 countries;
+   EIU local projections 161-162 countries (1,113-1,128 country-years), V-Dem 170-171 (1,166-1,186),
+   Callaway & Sant'Anna 126 countries with 26 onsets (33 already eroding in 2016 excluded).
 2. Knit, from inside `analysis/`: `00_descriptives.Rmd`, `01_lp_eiu.Rmd`, `02_cs_erosion.Rmd`, `03_lp_vdem.Rmd`.
 
 | File | Estimations | Test | Where in paper |
@@ -53,3 +57,8 @@ scores before and after onset, A5 bars of item changes, A6 onsets by year. Same 
 26 onsets). Style follows the Data Viz class palette. Sankeys are drawn with plain ggplot2 polygons (no ggalluvial).
 Packages: dplyr, tidyr, readr, ggplot2, ggrepel, scales, stringr. Outputs: `results/figures/appendix/`,
 `results/tables/10_appendix_figure_data.csv`.
+
+
+`note_figures/make_note_figures.R` (`Rscript analysis/note_figures/make_note_figures.R` from the repository root) draws the
+two research-note figures from the tables of files 08 and 09: growth vs price statistics around onset, and leave one
+eroding country out. Outputs: `results/figures/note_fig1_growth_vs_price.png`, `results/figures/note_fig2_leave_one_out.png`.

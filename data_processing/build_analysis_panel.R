@@ -1,12 +1,22 @@
 # Builds the one dataset used by every file in analysis/.
-# Input : data/output_datasets/merged_exclusive.csv (the same file Comp2_panel_wrangling.R reads)
+# Input : data/output_datasets/merged_full_NEW.csv (all countries, 2004-2023, before any SDG-based filtering)
 # Output: data/output_datasets/analysis_panel.csv
 # Run from the repository root:  Rscript data_processing/build_analysis_panel.R
 
 suppressPackageStartupMessages({library(dplyr); library(readr); library(tidyr)})
 source("data_processing/settings.R")
 
-merged <- read_csv("data/output_datasets/merged_exclusive.csv", show_col_types = FALSE)
+# Sample rule (2026-12-04): keep every country with at least one SPI pillar score (Pillar 2, 4 or 5) in
+# 2016-2023. The old merged_exclusive.csv also required SDG Index coverage and 70% coverage of the overall
+# SPI score (which needs Pillar 3); neither is used by the new framing, so those rules dropped countries
+# for no reason (Libya, West Bank and Gaza, Timor-Leste, Central African Republic, Equatorial Guinea).
+# Each model then keeps the country-years it has data for (democracy score, controls, pillar).
+merged_all_countries <- read_csv("data/output_datasets/merged_full_NEW.csv", show_col_types = FALSE)
+countries_with_spi_pillars <- merged_all_countries %>%
+  filter(year >= first_spi_year, year <= last_spi_year,
+         !is.na(p2_services) | !is.na(p4_sources) | !is.na(p5_infra)) %>%
+  distinct(country_code) %>% pull()
+merged <- merged_all_countries %>% filter(country_code %in% countries_with_spi_pillars)
 
 # 1. Democracy levels -----------------------------------------------------------
 # EIU = di_score (baseline). V-Dem Polyarchy = elect_dem_ert, the version in ert.csv,
@@ -56,6 +66,14 @@ onsets <- episodes %>%
   group_by(country_code) %>%
   summarise(erosion_onset_year = min(aut_ep_start_yr), .groups = "drop")
 
+# Countries with V-Dem coverage in every SPI year: without it a country's erosion status is unknown,
+# so it cannot serve as a "not yet eroding" comparison country.
+countries_with_vdem <- merged %>%
+  filter(year >= first_spi_year, year <= last_spi_year) %>%
+  group_by(country_code) %>%
+  filter(n() == last_spi_year - first_spi_year + 1, all(!is.na(elect_dem_ert))) %>%
+  distinct(country_code) %>% pull()
+
 # 4. Time-varying controls ----------------------------------------------------------
 # Armed conflict: 1 if the country's government is a primary party to a UCDP/PRIO armed conflict
 # (25+ battle deaths) that year (data/input_data/ucdp_armed_conflict_country_year.csv, built from the
@@ -84,7 +102,8 @@ analysis_panel <- merged %>%
   mutate(already_eroding_in_2016 = country_code %in% already_eroding,
          # did package format: onset year, 0 = no onset in 2017-2023
          erosion_onset_year = ifelse(is.na(erosion_onset_year), 0, erosion_onset_year),
-         in_erosion_sample  = !already_eroding_in_2016 | keep_already_eroding_as_controls,
+         in_erosion_sample  = (!already_eroding_in_2016 | keep_already_eroding_as_controls) &
+                              country_code %in% countries_with_vdem,
          erosion_onset_year = ifelse(already_eroding_in_2016, 0, erosion_onset_year)) %>%
   arrange(country_code, year)
 
