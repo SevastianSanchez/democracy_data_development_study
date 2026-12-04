@@ -13,20 +13,24 @@ load_analysis_panel <- function() {
 # be biased (Nickell 1981). Sample kept to t >= 2017 so it matches the earlier runs.
 # Regressors: rise and fall in democracy from t-3 to t, controls measured at t-3 (lp_controls in settings.R),
 # country and year fixed effects.
-lp_data <- function(panel, pillar, rise, fall, h) {
+# controls: names of the control columns (default lp_controls, measured at t-3). The change-window
+# robustness check (file 11) passes controls measured at the start of its own window instead.
+lp_data <- function(panel, pillar, rise, fall, h, controls = lp_controls) {
   y <- panel %>% select(country_code, year, value = all_of(pillar))
   panel %>%
-    select(country_code, year, rise = all_of(rise), fall = all_of(fall), all_of(lp_controls)) %>%
+    select(country_code, year, rise = all_of(rise), fall = all_of(fall), all_of(controls)) %>%
     left_join(y %>% transmute(country_code, year = year - h, y_lead = value), by = c("country_code", "year")) %>%
     left_join(y %>% transmute(country_code, year = year + 1, y_before = value), by = c("country_code", "year")) %>%
     mutate(outcome = y_lead) %>%
     filter(year - 1 >= first_spi_year, year + h <= last_spi_year) %>%
     filter(!is.na(outcome), !is.na(rise), !is.na(fall)) %>%
-    filter(if_all(all_of(lp_controls), ~ !is.na(.x)))
+    filter(if_all(all_of(controls), ~ !is.na(.x)))
 }
 
-lp_formula <- as.formula(paste("outcome ~ rise + fall +", paste(lp_controls, collapse = " + "),
-                               "+ factor(year) + factor(country_code)"))
+make_lp_formula <- function(controls = lp_controls)
+  as.formula(paste("outcome ~ rise + fall +", paste(controls, collapse = " + "),
+                   "+ factor(year) + factor(country_code)"))
+lp_formula <- make_lp_formula()
 # Same model without the country dummies; country effects are removed by demeaning within country
 # (identical estimates, much faster; used inside the bootstrap).
 lp_formula_within <- as.formula(paste("outcome ~ rise + fall +", paste(lp_controls, collapse = " + "),
@@ -34,8 +38,8 @@ lp_formula_within <- as.formula(paste("outcome ~ rise + fall +", paste(lp_contro
 
 # One local projection with country-clustered standard errors, plus the H4 test
 # (is the coefficient on falls equal to the coefficient on rises?).
-lp_fit <- function(panel, pillar, rise, fall, h) {
-  d <- lp_data(panel, pillar, rise, fall, h)
+lp_fit <- function(panel, pillar, rise, fall, h, controls = lp_controls) {
+  d <- lp_data(panel, pillar, rise, fall, h, controls)
   if (n_distinct(d$year) < 2 || nrow(d) < 30) {   # too little data at this horizon to estimate
     return(tibble(horizon = h, term = c("rise", "fall"), estimate = NA_real_, std_error = NA_real_,
                   n_obs = nrow(d), n_countries = n_distinct(d$country_code),
@@ -43,7 +47,7 @@ lp_fit <- function(panel, pillar, rise, fall, h) {
                   asym_fall_minus_rise = NA_real_, asym_p_value = NA_real_,
                   ci_low = NA_real_, ci_high = NA_real_, p_value = NA_real_))
   }
-  m <- lm(lp_formula, data = d)
+  m <- lm(make_lp_formula(controls), data = d)
   V <- vcovCL(m, cluster = d$country_code, type = "HC1")
   b <- coef(m)
   diff_fall_minus_rise <- b["fall"] - b["rise"]
@@ -60,9 +64,9 @@ lp_fit <- function(panel, pillar, rise, fall, h) {
            p_value = 2 * pnorm(-abs(estimate / std_error)))
 }
 
-run_lp_family <- function(panel, rise, fall) {
+run_lp_family <- function(panel, rise, fall, controls = lp_controls) {
   bind_rows(lapply(names(pillars), function(dim) {
-    bind_rows(lapply(lp_horizons, function(h) lp_fit(panel, pillars[[dim]], rise, fall, h))) %>%
+    bind_rows(lapply(lp_horizons, function(h) lp_fit(panel, pillars[[dim]], rise, fall, h, controls))) %>%
       mutate(dimension = dim, pillar = pillars[[dim]], .before = 1)
   }))
 }
