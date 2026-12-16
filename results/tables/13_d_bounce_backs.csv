@@ -1,0 +1,8 @@
+variable,series,share_ever_changing,share_with_bounce,source
+national_accounts_score,175,0.9657142857142857,0.5314285714285715,ODIN category
+price_indexes_score,175,0.96,0.5257142857142857,ODIN category
+national_accounts_coverage,175,0.5314285714285715,0.22285714285714286,ODIN category
+price_indexes_coverage,175,0.7142857142857143,0.2742857142857143,ODIN category
+p5_01_national_accounts_sna,191,0.5130890052356021,0.03664921465968586,SPI item (same years as ODIN rounds)
+p5_02_national_accounts_base,191,0.5654450261780105,0.09424083769633508,SPI item (same years as ODIN rounds)
+p5_04_cpi_base_year,190,0.5947368421052631,0.12631578947368421,SPI item (same years as ODIN rounds)
