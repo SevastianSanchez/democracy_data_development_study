@@ -54,8 +54,7 @@ figure2 <- ggplot(lp_estimates, aes(x = horizon, y = estimate, colour = dimensio
   labs(x = "Years after the three-year change in the EIU Democracy Index (0 = same year)",
        y = "Change in SPI pillar score (points)") +
   paper_theme +
-  theme(panel.border = element_rect(colour = "grey80", fill = NA),
-        panel.grid.minor.y = element_line(colour = "grey93", linewidth = 0.3),
+  theme(panel.grid.minor.y = element_line(colour = "grey93", linewidth = 0.3),
         strip.text = element_text(size = 12, face = "bold", hjust = 0),
         panel.spacing.y = unit(14, "pt"),
         legend.margin = margin(0, 0, 0, 0), plot.margin = margin(4, 8, 4, 4))
