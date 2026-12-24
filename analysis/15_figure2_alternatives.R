@@ -1,10 +1,9 @@
-# 15 Alternative designs for Figure 2 (local projections on three-year EIU changes)
+# 15 Alternative design for Figure 2 (local projections on three-year EIU changes)
 # No new models: redraws results/tables/01_lp_eiu_estimates.csv (falls coded as the size of the fall).
 # Goal: show the estimates as separate coefficients, not as one line over time (not an event study).
 #   A. Forest plot: one row per dimension and year, estimates drawn sideways, falls and rises side by side.
-#   B. Original layout stacked: falls above rises, each with its own x-axis.
 # Run from the repository root:  Rscript analysis/15_figure2_alternatives.R
-# Outputs: results/figures/paper/figure2_alt_forest.png, figure2_alt_stacked.png
+# Output: results/figures/paper/figure2_alt_forest.png (the stacked design became Figure 2 in file 14)
 # Style: Sevastian's Data Viz palette, theme_minimal, no minor grid lines (same as file 14).
 
 suppressPackageStartupMessages({ library(dplyr); library(readr); library(ggplot2) })
@@ -59,24 +58,3 @@ ggsave(file.path(out_dir, "figure2_alt_forest.png"), figure_forest, width = 10, 
 
 message("Saved figure2_alt_forest.png to ", out_dir)
 
-# ---- B. Original design, stacked -------------------------------------------------------------------
-# Same layout as Figure 2 (file 14), but falls sit ABOVE rises, each panel with its own x-axis and a gap,
-# so the two 0-3 year runs do not read as one continuous eight-year line. Filled dot = p < 0.05.
-figure_stacked <- ggplot(estimates, aes(x = horizon, y = estimate, colour = dimension)) +
-  geom_hline(yintercept = 0, colour = "grey40") +
-  geom_linerange(aes(ymin = ci_low, ymax = ci_high), position = position_dodge(width = 0.5), linewidth = 0.8) +
-  geom_point(aes(shape = significant), position = position_dodge(width = 0.5), size = 2.6, fill = "white", stroke = 1) +
-  scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
-  scale_colour_manual(values = dimension_colours) +
-  scale_x_continuous(breaks = 0:3) +
-  facet_wrap(~ direction, ncol = 1, scales = "free_x") +
-  labs(x = "Years after the change (0 = same year)", y = "Change in SPI pillar score (points)") +
-  paper_theme +
-  theme(legend.position = "top", legend.title = element_blank(),
-        panel.grid.major.x = element_blank(),
-        panel.border = element_rect(colour = "grey80", fill = NA),
-        strip.text = element_text(size = 12, face = "bold", hjust = 0),
-        axis.text.x = element_text(size = 11),
-        panel.spacing.y = unit(22, "pt"))
-ggsave(file.path(out_dir, "figure2_alt_stacked.png"), figure_stacked, width = 8, height = 8, dpi = 300, bg = "white")
-message("Saved figure2_alt_stacked.png to ", out_dir)
