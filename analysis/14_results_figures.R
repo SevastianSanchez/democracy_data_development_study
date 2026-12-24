@@ -38,24 +38,34 @@ lp_estimates <- read_csv("results/tables/01_lp_eiu_estimates.csv", show_col_type
 
 # Falls are coded as the size of the fall. Falls sit ABOVE rises, each panel with its own x-axis and a gap,
 # so the two 0-3 year runs do not read as one continuous line. Filled dot = p < 0.05, hollow = not significant.
-figure2 <- ggplot(lp_estimates, aes(x = horizon, y = estimate, colour = dimension)) +
+figure2_labels <- c("Dissemination (SPI Pillar 2)"  = "Dissemination\n(Pillar 2)",
+                    "Production (SPI Pillar 4)"     = "Production\n(Pillar 4)",
+                    "Infrastructure (SPI Pillar 5)" = "Infrastructure\n(Pillar 5)")
+figure2 <- ggplot(lp_estimates %>%
+                    mutate(direction = factor(direction, labels = c("Per one-point\nFALL in\ndemocracy",
+                                                                    "Per one-point\nRISE in\ndemocracy"))),
+                  aes(x = horizon, y = estimate, colour = dimension)) +
   geom_hline(yintercept = 0, colour = "grey40") +
   geom_linerange(aes(ymin = ci_low, ymax = ci_high), position = dodge, linewidth = 0.8) +
   geom_point(aes(shape = significant), position = dodge, size = 2.4, fill = "white", stroke = 1) +
   scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
-  facet_wrap(~ direction, ncol = 1, scales = "free_x") +   # one shared y-scale so falls and rises compare directly
-  scale_colour_manual(values = dimension_colours) +
+  # Panel labels sit on the left, legend on the right: the plot is wider than tall without shrinking the panels.
+  facet_wrap(~ direction, ncol = 1, scales = "free_x", strip.position = "left") +
+  scale_colour_manual(values = dimension_colours, labels = figure2_labels) +
   scale_x_continuous(breaks = 0:3) +
-  # Shared y-range set tightly to the lowest and highest interval ends, with small padding; grid every 2.5 points.
+  # One shared y-range set tightly to the lowest and highest interval ends, with small padding; grid every 2.5 points.
   scale_y_continuous(limits = range(c(lp_estimates$ci_low, lp_estimates$ci_high)),
                      breaks = seq(-10, 10, by = 2.5), expand = expansion(mult = 0.03)) +
   labs(x = "Years after the three-year change in the EIU Democracy Index (0 = same year)",
-       y = "Change in SPI pillar score (points)") +
+       y = "Change in pillar score (points)") +
   paper_theme +
-  theme(panel.border = element_rect(colour = "grey80", fill = NA),
-        strip.text = element_text(size = 12, face = "bold", hjust = 0),
-        panel.spacing.y = unit(16, "pt"))
-ggsave(file.path(out_dir, "figure2_lp_eiu.png"), figure2, width = 9, height = 7.5, dpi = 300, bg = "white")
+  theme(legend.position = "right", legend.key.height = unit(30, "pt"), legend.text = element_text(size = 11),
+        panel.border = element_rect(colour = "grey80", fill = NA),
+        strip.placement = "outside",
+        strip.text.y.left = element_text(size = 12, face = "bold", angle = 0, hjust = 1),
+        panel.spacing.y = unit(14, "pt"),
+        plot.margin = margin(4, 4, 4, 4))
+ggsave(file.path(out_dir, "figure2_lp_eiu.png"), figure2, width = 10.5, height = 7, dpi = 300, bg = "white")
 
 # ---- Figure 3: SPI pillars around the onset of democratic erosion -------------------------------
 cs_estimates <- read_csv("results/tables/02_cs_erosion_estimates.csv", show_col_types = FALSE) %>%
