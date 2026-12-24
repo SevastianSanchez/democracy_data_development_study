@@ -43,9 +43,12 @@ figure2 <- ggplot(lp_estimates, aes(x = horizon, y = estimate, colour = dimensio
   geom_linerange(aes(ymin = ci_low, ymax = ci_high), position = dodge, linewidth = 0.8) +
   geom_point(aes(shape = significant), position = dodge, size = 2.4, fill = "white", stroke = 1) +
   scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
-  facet_wrap(~ direction, ncol = 1, scales = "free") +   # each panel uses its own y-range so the falls panel gets more room
+  facet_wrap(~ direction, ncol = 1, scales = "free_x") +   # one shared y-scale so falls and rises compare directly
   scale_colour_manual(values = dimension_colours) +
   scale_x_continuous(breaks = 0:3) +
+  # Shared y-range set tightly to the lowest and highest interval ends, with small padding; grid every 2.5 points.
+  scale_y_continuous(limits = range(c(lp_estimates$ci_low, lp_estimates$ci_high)),
+                     breaks = seq(-10, 10, by = 2.5), expand = expansion(mult = 0.03)) +
   labs(x = "Years after the three-year change in the EIU Democracy Index (0 = same year)",
        y = "Change in SPI pillar score (points)") +
   paper_theme +
