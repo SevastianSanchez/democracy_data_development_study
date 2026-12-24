@@ -66,7 +66,7 @@ lp <- bind_rows(
 write_csv(lp, "../results/tables/06_subindicator_lp_estimates.csv")
 lp %>% filter(term == "fall") %>%
   transmute(measure, outcome = dimension, horizon, est = round(estimate, 2), p = round(p_value, 3), n_obs) %>%
-  knitr::kable(caption = "Fall coefficients (falls coded negative: + means the part falls when democracy falls)")
+  knitr::kable(caption = "Fall coefficients (falls coded as the size of the fall: + means the part goes up when democracy falls)")
 ```
 
 ## Callaway & Sant'Anna on erosion episodes

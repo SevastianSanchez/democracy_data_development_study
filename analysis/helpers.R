@@ -37,29 +37,32 @@ lp_formula_within <- as.formula(paste("outcome ~ rise + fall +", paste(lp_contro
                                       "+ factor(year)"))
 
 # One local projection with country-clustered standard errors, plus the H4 test
-# (is the coefficient on falls equal to the coefficient on rises?).
+# (does a 1-point fall move the pillar as much as a 1-point rise, in the opposite direction?).
 lp_fit <- function(panel, pillar, rise, fall, h, controls = lp_controls) {
   d <- lp_data(panel, pillar, rise, fall, h, controls)
   if (n_distinct(d$year) < 2 || nrow(d) < 30) {   # too little data at this horizon to estimate
     return(tibble(horizon = h, term = c("rise", "fall"), estimate = NA_real_, std_error = NA_real_,
                   n_obs = nrow(d), n_countries = n_distinct(d$country_code),
                   years_of_change = if (nrow(d)) paste(range(d$year), collapse = "-") else "none",
-                  asym_fall_minus_rise = NA_real_, asym_p_value = NA_real_,
+                  asym_fall_plus_rise = NA_real_, asym_p_value = NA_real_,
                   ci_low = NA_real_, ci_high = NA_real_, p_value = NA_real_))
   }
   m <- lm(make_lp_formula(controls), data = d)
   V <- vcovCL(m, cluster = d$country_code, type = "HC1")
   b <- coef(m)
-  diff_fall_minus_rise <- b["fall"] - b["rise"]
-  se_diff <- sqrt(V["fall", "fall"] + V["rise", "rise"] - 2 * V["fall", "rise"])
+  # H4 (asymmetry). Falls are coded as the size of the fall, so a symmetric response means a 1-point fall moves
+  # the pillar by the same amount in the opposite direction as a 1-point rise: b_fall = -b_rise.
+  # The test statistic is therefore b_fall + b_rise (0 = symmetric).
+  diff_fall_plus_rise <- b["fall"] + b["rise"]
+  se_diff <- sqrt(V["fall", "fall"] + V["rise", "rise"] + 2 * V["fall", "rise"])
   tibble(horizon = h,
          term = c("rise", "fall"),
          estimate = b[c("rise", "fall")],
          std_error = sqrt(diag(V))[c("rise", "fall")],
          n_obs = nobs(m), n_countries = n_distinct(d$country_code),
          years_of_change = paste(range(d$year), collapse = "-"),
-         asym_fall_minus_rise = diff_fall_minus_rise,
-         asym_p_value = 2 * pnorm(-abs(diff_fall_minus_rise / se_diff))) %>%
+         asym_fall_plus_rise = diff_fall_plus_rise,
+         asym_p_value = 2 * pnorm(-abs(diff_fall_plus_rise / se_diff))) %>%
     mutate(ci_low = estimate - 1.96 * std_error, ci_high = estimate + 1.96 * std_error,
            p_value = 2 * pnorm(-abs(estimate / std_error)))
 }
@@ -134,6 +137,6 @@ plot_lp <- function(results, measure_label) {
     facet_wrap(~term) +
     labs(x = "Years after the 3-year change", y = "SPI pillar score per 1-point change in democracy",
          colour = NULL, title = paste("Local projections:", measure_label),
-         caption = "Points = estimates; bars = 95% CIs (country-clustered). Falls are coded negative,\nso a positive estimate means a fall in democracy goes with a fall in the pillar.") +
+         caption = "Points = estimates; bars = 95% CIs (country-clustered). Falls are coded as the size\nof the fall, so a positive estimate on falls means the pillar goes up when democracy falls.") +
     theme_minimal(base_size = 11) + theme(legend.position = "bottom")
 }

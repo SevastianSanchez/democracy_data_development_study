@@ -48,7 +48,7 @@ lp <- bind_rows(
   run_lp_family(panel, "polyarchy_rise_3yr", "polyarchy_fall_3yr") %>% mutate(measure = "Polyarchy", .before = 1))
 write_csv(lp, "../results/tables/07_lp_rises_and_falls.csv")
 lp %>% transmute(measure, outcome = dimension, horizon, term, est = round(estimate, 2), p = round(p_value, 3),
-                 asym_p = round(asym_p_value, 3)) %>% knitr::kable(caption = "Rise: + means the item rises when democracy rises. Fall (coded negative): + means the item falls when democracy falls.")
+                 asym_p = round(asym_p_value, 3)) %>% knitr::kable(caption = "Rise: + means the item rises when democracy rises. Fall (coded as the size of the fall): + means the item goes up when democracy falls.")
 ```
 
 ## 1b. Callaway & Sant'Anna: democratization episodes
@@ -124,7 +124,7 @@ write_csv(onset_tab, "../results/tables/07_erosion_onsets_and_elections.csv")
 knitr::kable(onset_tab, digits = 2)
 # EIU 3-year falls and elections in the window
 fall_tab <- panel %>% filter(year >= 2017, year <= 2023, !is.na(eiu_fall_3yr)) %>%
-  group_by(election_in_window) %>% summarise(country_years = n(), share_with_eiu_fall = mean(eiu_fall_3yr < 0),
+  group_by(election_in_window) %>% summarise(country_years = n(), share_with_eiu_fall = mean(eiu_fall_3yr > 0),
                                              mean_eiu_fall = mean(eiu_fall_3yr))
 knitr::kable(fall_tab, digits = 3)
 ```

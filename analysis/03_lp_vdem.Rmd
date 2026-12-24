@@ -11,7 +11,8 @@ the test of coefficient equality across dimensions.
 Model, for each pillar and each horizon h = 0..3:
 pillar score(t+h) = b_rise x rise(t-3 to t) + b_fall x fall(t-3 to t) + log GDP per capita(t-3) + armed conflict(t-3) + country effects + year effects.
 Controls are measured at t-3, before the change window, so democracy cannot have moved them.
-Falls are coded negative, so a positive b_fall means a fall in democracy goes with a fall in the pillar.
+Falls are coded as the size of the fall (a positive number), so b_fall = change in the pillar per 1-point FALL in democracy:
+a positive b_fall means the pillar goes up when democracy falls, a negative b_fall means it goes down.
 No lagged outcome control (Nickell bias with country fixed effects and few years). Standard errors are clustered by country. Settings (threshold, horizons, draws) are in data_processing/settings.R.
 
 ```{r setup, message=FALSE}
@@ -42,7 +43,7 @@ p
 
 ```{r asymmetry}
 asym <- results %>% filter(term == "fall") %>%
-  transmute(dimension, horizon, fall_minus_rise = round(asym_fall_minus_rise, 3), p_value = round(asym_p_value, 3))
+  transmute(dimension, horizon, fall_plus_rise = round(asym_fall_plus_rise, 3), p_value = round(asym_p_value, 3))
 write_csv(asym, "../results/tables/03_lp_vdem_asymmetry_H4.csv")
 knitr::kable(asym)
 ```

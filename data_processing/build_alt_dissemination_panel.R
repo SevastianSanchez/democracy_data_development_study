@@ -53,9 +53,9 @@ panel <- panel %>% left_join(earlier, by = c("country_code", "year")) %>%
   mutate(eiu_change_3yr = eiu_score - eiu_3,
          polyarchy_change_3yr = polyarchy_score - poly_3,
          eiu_rise_3yr = ifelse(is.na(eiu_change_3yr), NA, ifelse(eiu_change_3yr >= rise_fall_threshold_eiu & eiu_change_3yr > 0, eiu_change_3yr, 0)),
-         eiu_fall_3yr = ifelse(is.na(eiu_change_3yr), NA, ifelse(eiu_change_3yr <= -rise_fall_threshold_eiu & eiu_change_3yr < 0, eiu_change_3yr, 0)),
+         eiu_fall_3yr = ifelse(is.na(eiu_change_3yr), NA, ifelse(eiu_change_3yr <= -rise_fall_threshold_eiu & eiu_change_3yr < 0, -eiu_change_3yr, 0)),
          polyarchy_rise_3yr = ifelse(is.na(polyarchy_change_3yr), NA, ifelse(polyarchy_change_3yr >= rise_fall_threshold_polyarchy & polyarchy_change_3yr > 0, polyarchy_change_3yr, 0)),
-         polyarchy_fall_3yr = ifelse(is.na(polyarchy_change_3yr), NA, ifelse(polyarchy_change_3yr <= -rise_fall_threshold_polyarchy & polyarchy_change_3yr < 0, polyarchy_change_3yr, 0))) %>%
+         polyarchy_fall_3yr = ifelse(is.na(polyarchy_change_3yr), NA, ifelse(polyarchy_change_3yr <= -rise_fall_threshold_polyarchy & polyarchy_change_3yr < 0, -polyarchy_change_3yr, 0))) %>%
   select(-eiu_3, -poly_3)
 
 stopifnot(!any(duplicated(panel[c("country_code", "year")])))

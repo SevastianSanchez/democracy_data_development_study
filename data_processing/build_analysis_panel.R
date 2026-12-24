@@ -35,7 +35,7 @@ three_years_earlier <- democracy %>%
 
 split_change <- function(change, threshold) {
   tibble(rise = ifelse(!is.na(change) & change >=  threshold & change > 0, change, ifelse(is.na(change), NA, 0)),
-         fall = ifelse(!is.na(change) & change <= -threshold & change < 0, change, ifelse(is.na(change), NA, 0)))
+         fall = ifelse(!is.na(change) & change <= -threshold & change < 0, -change, ifelse(is.na(change), NA, 0)))
 }
 
 democracy <- democracy %>%
@@ -48,9 +48,10 @@ poly_split <- split_change(democracy$polyarchy_change_3yr, rise_fall_threshold_p
 democracy <- democracy %>%
   mutate(eiu_rise_3yr = eiu_split$rise, eiu_fall_3yr = eiu_split$fall,
          polyarchy_rise_3yr = poly_split$rise, polyarchy_fall_3yr = poly_split$fall)
-# Falls are kept NEGATIVE, so every coefficient reads the same way:
-# "change in the SPI pillar per one-point change in democracy".
-# A positive coefficient on the fall means falls in democracy go with falls in the pillar.
+# Falls are coded as the SIZE of the fall (a positive number), so each coefficient reads:
+# rises: change in the SPI pillar per 1-point RISE in democracy;
+# falls: change in the SPI pillar per 1-point FALL in democracy.
+# A positive coefficient on falls means the pillar goes UP when democracy falls.
 
 # 3. Erosion onsets (V-Dem ERT autocratization episodes) --------------------------
 episodes <- merged %>%
@@ -113,7 +114,7 @@ stopifnot(
   !any(duplicated(analysis_panel[c("country_code", "year")])),
   all(analysis_panel$eiu_score >= 0 & analysis_panel$eiu_score <= 10, na.rm = TRUE),
   all(analysis_panel$polyarchy_score >= 0 & analysis_panel$polyarchy_score <= 10, na.rm = TRUE),
-  all(with(analysis_panel, abs(eiu_rise_3yr + eiu_fall_3yr - eiu_change_3yr) < 1e-9 |
+  all(with(analysis_panel, abs(eiu_rise_3yr - eiu_fall_3yr - eiu_change_3yr) < 1e-9 |
              is.na(eiu_change_3yr) | rise_fall_threshold_eiu > 0)),
   all(analysis_panel$erosion_onset_year %in% c(0, (first_spi_year + 1):last_spi_year))
 )

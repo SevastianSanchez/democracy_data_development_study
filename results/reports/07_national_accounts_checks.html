@@ -440,16 +440,17 @@ lp &lt;- bind_rows(
   run_lp_family(panel, &quot;polyarchy_rise_3yr&quot;, &quot;polyarchy_fall_3yr&quot;) %&gt;% mutate(measure = &quot;Polyarchy&quot;, .before = 1))
 write_csv(lp, &quot;../results/tables/07_lp_rises_and_falls.csv&quot;)
 lp %&gt;% transmute(measure, outcome = dimension, horizon, term, est = round(estimate, 2), p = round(p_value, 3),
-                 asym_p = round(asym_p_value, 3)) %&gt;% knitr::kable(caption = &quot;Rise: + means the item rises when democracy rises. Fall (coded negative): + means the item falls when democracy falls.&quot;)</code></pre>
+                 asym_p = round(asym_p_value, 3)) %&gt;% knitr::kable(caption = &quot;Rise: + means the item rises when democracy rises. Fall (coded as the size of the fall): + means the item goes up when democracy falls.&quot;)</code></pre>
 <table>
 <caption>Rise: + means the item rises when democracy rises. Fall (coded
-negative): + means the item falls when democracy falls.</caption>
+as the size of the fall): + means the item goes up when democracy
+falls.</caption>
 <colgroup>
 <col width="13%" />
-<col width="42%" />
+<col width="43%" />
 <col width="10%" />
 <col width="6%" />
-<col width="9%" />
+<col width="8%" />
 <col width="8%" />
 <col width="9%" />
 </colgroup>
@@ -479,7 +480,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">sna_in_use</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-8.66</td>
+<td align="right">8.66</td>
 <td align="right">0.034</td>
 <td align="right">0.921</td>
 </tr>
@@ -497,7 +498,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">sna_in_use</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-11.84</td>
+<td align="right">11.84</td>
 <td align="right">0.031</td>
 <td align="right">0.408</td>
 </tr>
@@ -515,7 +516,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">sna_in_use</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-9.28</td>
+<td align="right">9.28</td>
 <td align="right">0.043</td>
 <td align="right">0.104</td>
 </tr>
@@ -533,7 +534,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">sna_in_use</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-4.99</td>
+<td align="right">4.99</td>
 <td align="right">0.264</td>
 <td align="right">0.674</td>
 </tr>
@@ -551,7 +552,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">gdp_base_year</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-3.26</td>
+<td align="right">3.26</td>
 <td align="right">0.387</td>
 <td align="right">0.743</td>
 </tr>
@@ -569,7 +570,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">gdp_base_year</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-5.95</td>
+<td align="right">5.95</td>
 <td align="right">0.108</td>
 <td align="right">0.197</td>
 </tr>
@@ -587,7 +588,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">gdp_base_year</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-0.69</td>
+<td align="right">0.69</td>
 <td align="right">0.804</td>
 <td align="right">0.122</td>
 </tr>
@@ -605,7 +606,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">gdp_base_year</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">5.01</td>
+<td align="right">-5.01</td>
 <td align="right">0.214</td>
 <td align="right">0.205</td>
 </tr>
@@ -623,7 +624,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">cpi_base_year</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-2.67</td>
+<td align="right">2.67</td>
 <td align="right">0.537</td>
 <td align="right">0.615</td>
 </tr>
@@ -641,7 +642,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">cpi_base_year</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-1.96</td>
+<td align="right">1.96</td>
 <td align="right">0.700</td>
 <td align="right">0.540</td>
 </tr>
@@ -659,7 +660,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">cpi_base_year</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-3.99</td>
+<td align="right">3.99</td>
 <td align="right">0.551</td>
 <td align="right">0.692</td>
 </tr>
@@ -677,7 +678,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">cpi_base_year</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-7.33</td>
+<td align="right">7.33</td>
 <td align="right">0.270</td>
 <td align="right">0.191</td>
 </tr>
@@ -695,7 +696,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-4.70</td>
+<td align="right">4.70</td>
 <td align="right">0.001</td>
 <td align="right">0.256</td>
 </tr>
@@ -713,7 +714,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-3.97</td>
+<td align="right">3.97</td>
 <td align="right">0.008</td>
 <td align="right">0.348</td>
 </tr>
@@ -731,7 +732,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-3.43</td>
+<td align="right">3.43</td>
 <td align="right">0.033</td>
 <td align="right">0.080</td>
 </tr>
@@ -749,7 +750,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-4.42</td>
+<td align="right">4.42</td>
 <td align="right">0.025</td>
 <td align="right">0.024</td>
 </tr>
@@ -767,7 +768,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-2.90</td>
+<td align="right">2.90</td>
 <td align="right">0.024</td>
 <td align="right">0.342</td>
 </tr>
@@ -785,7 +786,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-2.84</td>
+<td align="right">2.84</td>
 <td align="right">0.012</td>
 <td align="right">0.214</td>
 </tr>
@@ -803,7 +804,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-1.76</td>
+<td align="right">1.76</td>
 <td align="right">0.123</td>
 <td align="right">0.020</td>
 </tr>
@@ -821,7 +822,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-0.74</td>
+<td align="right">0.74</td>
 <td align="right">0.619</td>
 <td align="right">0.067</td>
 </tr>
@@ -839,7 +840,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">sna_in_use</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-5.24</td>
+<td align="right">5.24</td>
 <td align="right">0.030</td>
 <td align="right">0.404</td>
 </tr>
@@ -857,7 +858,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">sna_in_use</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-4.23</td>
+<td align="right">4.23</td>
 <td align="right">0.198</td>
 <td align="right">0.785</td>
 </tr>
@@ -875,7 +876,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">sna_in_use</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-3.17</td>
+<td align="right">3.17</td>
 <td align="right">0.238</td>
 <td align="right">0.379</td>
 </tr>
@@ -893,7 +894,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">sna_in_use</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">0.56</td>
+<td align="right">-0.56</td>
 <td align="right">0.786</td>
 <td align="right">0.908</td>
 </tr>
@@ -911,7 +912,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">gdp_base_year</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-2.46</td>
+<td align="right">2.46</td>
 <td align="right">0.285</td>
 <td align="right">0.339</td>
 </tr>
@@ -929,7 +930,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">gdp_base_year</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-2.25</td>
+<td align="right">2.25</td>
 <td align="right">0.245</td>
 <td align="right">0.627</td>
 </tr>
@@ -947,7 +948,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">gdp_base_year</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-1.75</td>
+<td align="right">1.75</td>
 <td align="right">0.474</td>
 <td align="right">0.718</td>
 </tr>
@@ -965,7 +966,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">gdp_base_year</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-3.69</td>
+<td align="right">3.69</td>
 <td align="right">0.300</td>
 <td align="right">0.390</td>
 </tr>
@@ -983,7 +984,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">cpi_base_year</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-1.44</td>
+<td align="right">1.44</td>
 <td align="right">0.632</td>
 <td align="right">0.527</td>
 </tr>
@@ -1001,7 +1002,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">cpi_base_year</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-0.52</td>
+<td align="right">0.52</td>
 <td align="right">0.854</td>
 <td align="right">0.907</td>
 </tr>
@@ -1019,7 +1020,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">cpi_base_year</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-1.02</td>
+<td align="right">1.02</td>
 <td align="right">0.797</td>
 <td align="right">0.913</td>
 </tr>
@@ -1037,7 +1038,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">cpi_base_year</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-1.69</td>
+<td align="right">1.69</td>
 <td align="right">0.644</td>
 <td align="right">0.497</td>
 </tr>
@@ -1055,7 +1056,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-2.79</td>
+<td align="right">2.79</td>
 <td align="right">0.002</td>
 <td align="right">0.002</td>
 </tr>
@@ -1073,7 +1074,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-2.56</td>
+<td align="right">2.56</td>
 <td align="right">0.004</td>
 <td align="right">0.311</td>
 </tr>
@@ -1091,7 +1092,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-2.40</td>
+<td align="right">2.40</td>
 <td align="right">0.011</td>
 <td align="right">0.942</td>
 </tr>
@@ -1109,7 +1110,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-2.62</td>
+<td align="right">2.62</td>
 <td align="right">0.008</td>
 <td align="right">0.154</td>
 </tr>
@@ -1127,7 +1128,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-1.96</td>
+<td align="right">1.96</td>
 <td align="right">0.016</td>
 <td align="right">0.005</td>
 </tr>
@@ -1145,7 +1146,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-1.67</td>
+<td align="right">1.67</td>
 <td align="right">0.026</td>
 <td align="right">0.065</td>
 </tr>
@@ -1163,7 +1164,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-0.61</td>
+<td align="right">0.61</td>
 <td align="right">0.405</td>
 <td align="right">0.581</td>
 </tr>
@@ -1181,7 +1182,7 @@ negative): + means the item falls when democracy falls.</caption>
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-0.88</td>
+<td align="right">0.88</td>
 <td align="right">0.284</td>
 <td align="right">0.639</td>
 </tr>
@@ -1828,7 +1829,7 @@ knitr::kable(onset_tab, digits = 2)</code></pre>
 </table>
 <pre class="r"><code># EIU 3-year falls and elections in the window
 fall_tab &lt;- panel %&gt;% filter(year &gt;= 2017, year &lt;= 2023, !is.na(eiu_fall_3yr)) %&gt;%
-  group_by(election_in_window) %&gt;% summarise(country_years = n(), share_with_eiu_fall = mean(eiu_fall_3yr &lt; 0),
+  group_by(election_in_window) %&gt;% summarise(country_years = n(), share_with_eiu_fall = mean(eiu_fall_3yr &gt; 0),
                                              mean_eiu_fall = mean(eiu_fall_3yr))
 knitr::kable(fall_tab, digits = 3)</code></pre>
 <table>
@@ -1845,13 +1846,13 @@ knitr::kable(fall_tab, digits = 3)</code></pre>
 <td align="right">0</td>
 <td align="right">144</td>
 <td align="right">0.590</td>
-<td align="right">-0.245</td>
+<td align="right">0.245</td>
 </tr>
 <tr class="even">
 <td align="right">1</td>
 <td align="right">997</td>
 <td align="right">0.572</td>
-<td align="right">-0.197</td>
+<td align="right">0.197</td>
 </tr>
 </tbody>
 </table>
@@ -1921,7 +1922,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">sna_in_use</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-8.61</td>
+<td align="right">8.61</td>
 <td align="right">4.08</td>
 <td align="right">1128</td>
 <td align="right">0.035</td>
@@ -1961,7 +1962,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">sna_in_use</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-11.84</td>
+<td align="right">11.84</td>
 <td align="right">5.50</td>
 <td align="right">967</td>
 <td align="right">0.031</td>
@@ -2001,7 +2002,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">sna_in_use</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-9.15</td>
+<td align="right">9.15</td>
 <td align="right">4.56</td>
 <td align="right">806</td>
 <td align="right">0.045</td>
@@ -2041,7 +2042,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">sna_in_use</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-5.41</td>
+<td align="right">5.41</td>
 <td align="right">4.56</td>
 <td align="right">645</td>
 <td align="right">0.235</td>
@@ -2081,7 +2082,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">gdp_base_year</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-3.32</td>
+<td align="right">3.32</td>
 <td align="right">3.73</td>
 <td align="right">1128</td>
 <td align="right">0.373</td>
@@ -2121,7 +2122,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">gdp_base_year</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-6.06</td>
+<td align="right">6.06</td>
 <td align="right">3.68</td>
 <td align="right">967</td>
 <td align="right">0.099</td>
@@ -2161,7 +2162,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">gdp_base_year</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-0.65</td>
+<td align="right">0.65</td>
 <td align="right">2.76</td>
 <td align="right">806</td>
 <td align="right">0.814</td>
@@ -2201,7 +2202,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">gdp_base_year</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">5.11</td>
+<td align="right">-5.11</td>
 <td align="right">4.13</td>
 <td align="right">645</td>
 <td align="right">0.216</td>
@@ -2241,7 +2242,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">cpi_base_year</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-2.60</td>
+<td align="right">2.60</td>
 <td align="right">4.35</td>
 <td align="right">1128</td>
 <td align="right">0.549</td>
@@ -2281,7 +2282,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">cpi_base_year</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-2.02</td>
+<td align="right">2.02</td>
 <td align="right">5.12</td>
 <td align="right">967</td>
 <td align="right">0.694</td>
@@ -2321,7 +2322,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">cpi_base_year</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-3.85</td>
+<td align="right">3.85</td>
 <td align="right">6.73</td>
 <td align="right">806</td>
 <td align="right">0.567</td>
@@ -2361,7 +2362,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">cpi_base_year</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-7.90</td>
+<td align="right">7.90</td>
 <td align="right">6.72</td>
 <td align="right">645</td>
 <td align="right">0.240</td>
@@ -2401,7 +2402,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-4.69</td>
+<td align="right">4.69</td>
 <td align="right">1.46</td>
 <td align="right">1128</td>
 <td align="right">0.001</td>
@@ -2441,7 +2442,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-3.94</td>
+<td align="right">3.94</td>
 <td align="right">1.48</td>
 <td align="right">967</td>
 <td align="right">0.008</td>
@@ -2481,7 +2482,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-3.34</td>
+<td align="right">3.34</td>
 <td align="right">1.61</td>
 <td align="right">806</td>
 <td align="right">0.037</td>
@@ -2521,7 +2522,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-4.40</td>
+<td align="right">4.40</td>
 <td align="right">2.01</td>
 <td align="right">645</td>
 <td align="right">0.028</td>
@@ -2561,7 +2562,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-2.90</td>
+<td align="right">2.90</td>
 <td align="right">1.29</td>
 <td align="right">1128</td>
 <td align="right">0.025</td>
@@ -2601,7 +2602,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-2.83</td>
+<td align="right">2.83</td>
 <td align="right">1.14</td>
 <td align="right">967</td>
 <td align="right">0.013</td>
@@ -2641,7 +2642,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-1.67</td>
+<td align="right">1.67</td>
 <td align="right">1.15</td>
 <td align="right">806</td>
 <td align="right">0.144</td>
@@ -2681,7 +2682,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-0.82</td>
+<td align="right">0.82</td>
 <td align="right">1.52</td>
 <td align="right">645</td>
 <td align="right">0.590</td>
@@ -2721,7 +2722,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">sna_in_use</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-5.20</td>
+<td align="right">5.20</td>
 <td align="right">2.48</td>
 <td align="right">1186</td>
 <td align="right">0.036</td>
@@ -2761,7 +2762,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">sna_in_use</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-4.27</td>
+<td align="right">4.27</td>
 <td align="right">3.29</td>
 <td align="right">1017</td>
 <td align="right">0.195</td>
@@ -2801,7 +2802,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">sna_in_use</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-3.08</td>
+<td align="right">3.08</td>
 <td align="right">2.65</td>
 <td align="right">848</td>
 <td align="right">0.244</td>
@@ -2841,7 +2842,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">sna_in_use</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">0.13</td>
+<td align="right">-0.13</td>
 <td align="right">2.07</td>
 <td align="right">679</td>
 <td align="right">0.950</td>
@@ -2881,7 +2882,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">gdp_base_year</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-2.60</td>
+<td align="right">2.60</td>
 <td align="right">2.29</td>
 <td align="right">1186</td>
 <td align="right">0.257</td>
@@ -2921,7 +2922,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">gdp_base_year</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-2.35</td>
+<td align="right">2.35</td>
 <td align="right">1.94</td>
 <td align="right">1017</td>
 <td align="right">0.225</td>
@@ -2961,7 +2962,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">gdp_base_year</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-1.74</td>
+<td align="right">1.74</td>
 <td align="right">2.45</td>
 <td align="right">848</td>
 <td align="right">0.479</td>
@@ -3001,7 +3002,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">gdp_base_year</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-3.72</td>
+<td align="right">3.72</td>
 <td align="right">3.58</td>
 <td align="right">679</td>
 <td align="right">0.299</td>
@@ -3041,7 +3042,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">cpi_base_year</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-1.30</td>
+<td align="right">1.30</td>
 <td align="right">3.03</td>
 <td align="right">1186</td>
 <td align="right">0.668</td>
@@ -3081,7 +3082,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">cpi_base_year</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-0.61</td>
+<td align="right">0.61</td>
 <td align="right">2.84</td>
 <td align="right">1017</td>
 <td align="right">0.830</td>
@@ -3121,7 +3122,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">cpi_base_year</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-0.79</td>
+<td align="right">0.79</td>
 <td align="right">3.97</td>
 <td align="right">848</td>
 <td align="right">0.842</td>
@@ -3161,7 +3162,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">cpi_base_year</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-2.12</td>
+<td align="right">2.12</td>
 <td align="right">3.63</td>
 <td align="right">679</td>
 <td align="right">0.559</td>
@@ -3201,7 +3202,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-2.81</td>
+<td align="right">2.81</td>
 <td align="right">0.90</td>
 <td align="right">1186</td>
 <td align="right">0.002</td>
@@ -3241,7 +3242,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-2.53</td>
+<td align="right">2.53</td>
 <td align="right">0.87</td>
 <td align="right">1017</td>
 <td align="right">0.004</td>
@@ -3281,7 +3282,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-2.28</td>
+<td align="right">2.28</td>
 <td align="right">0.96</td>
 <td align="right">848</td>
 <td align="right">0.017</td>
@@ -3321,7 +3322,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-2.61</td>
+<td align="right">2.61</td>
 <td align="right">1.02</td>
 <td align="right">679</td>
 <td align="right">0.010</td>
@@ -3361,7 +3362,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">0</td>
 <td align="left">fall</td>
-<td align="right">-1.97</td>
+<td align="right">1.97</td>
 <td align="right">0.83</td>
 <td align="right">1186</td>
 <td align="right">0.017</td>
@@ -3401,7 +3402,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">1</td>
 <td align="left">fall</td>
-<td align="right">-1.66</td>
+<td align="right">1.66</td>
 <td align="right">0.75</td>
 <td align="right">1017</td>
 <td align="right">0.027</td>
@@ -3441,7 +3442,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">2</td>
 <td align="left">fall</td>
-<td align="right">-0.52</td>
+<td align="right">0.52</td>
 <td align="right">0.75</td>
 <td align="right">848</td>
 <td align="right">0.487</td>
@@ -3481,7 +3482,7 @@ lp_el %&gt;% mutate(across(c(estimate, std_error), ~round(.x, 2)), p_value = rou
 <td align="left">pillar5_without_2021_jump_items</td>
 <td align="right">3</td>
 <td align="left">fall</td>
-<td align="right">-0.98</td>
+<td align="right">0.98</td>
 <td align="right">0.82</td>
 <td align="right">679</td>
 <td align="right">0.232</td>

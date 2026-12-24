@@ -94,7 +94,7 @@ lp <- bind_rows(lapply(names(measures), function(ms) bind_rows(lapply(c(groups, 
 write_csv(lp, "../results/tables/08_lp_group_estimates.csv")
 lp %>% filter(term == "fall") %>%
   transmute(measure, outcome, horizon, est = round(estimate, 2), p = round(p_value, 3), n_obs) %>%
-  knitr::kable(caption = "Fall coefficients (falls coded negative: + means the outcome falls when democracy falls). Horizons -4 and -3 are placebo leads.")
+  knitr::kable(caption = "Fall coefficients (falls coded as the size of the fall: + means the outcome goes up when democracy falls). Horizons -4 and -3 are placebo leads.")
 ```
 
 ### Equality test of the gap (country-clustered pairs bootstrap)

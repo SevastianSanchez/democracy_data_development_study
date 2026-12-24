@@ -6,7 +6,10 @@ star <- function(p) ifelse(is.na(p), "", ifelse(p < .01, "***", ifelse(p < .05, 
 cell <- function(b, se, p) ifelse(is.na(b), "", sprintf("%.2f (%.2f)%s", b, se, star(p)))
 
 lp <- bind_rows(lapply(c(EIU = "01_lp_eiu", Polyarchy = "03_lp_vdem"), function(f) {
-  o <- read_csv(file.path(old_dir, paste0(f, "_estimates.csv")), show_col_types = FALSE)
+  # The previous run coded falls as negative numbers; flip its fall estimates to the current coding
+  # (falls = size of the fall, a positive number) so the two runs read the same way.
+  o <- read_csv(file.path(old_dir, paste0(f, "_estimates.csv")), show_col_types = FALSE) %>%
+    mutate(estimate = ifelse(term == "fall", -estimate, estimate))
   n <- read_csv(file.path(new_dir, paste0(f, "_estimates.csv")), show_col_types = FALSE)
   inner_join(o %>% transmute(dimension, horizon, term, before = cell(estimate, std_error, p_value)),
              n %>% transmute(dimension, horizon, term, with_controls = cell(estimate, std_error, p_value), n_obs_with_controls = n_obs),
@@ -19,6 +22,7 @@ cs <- inner_join(cs_o %>% transmute(dimension, event_time, before = cell(estimat
                  by = c("dimension", "event_time"))
 tests <- bind_rows(lapply(c(A = "01_lp_eiu_test_A", B = "03_lp_vdem_test_B", C = "02_cs_erosion_test_C"), function(f) {
   o <- read_csv(file.path(old_dir, paste0(f, "_equality.csv")), show_col_types = FALSE)
+  if ("term" %in% names(o)) o <- o %>% mutate(gap = ifelse(term %in% "fall", -gap, gap))   # same flip as above
   n <- read_csv(file.path(new_dir, paste0(f, "_equality.csv")), show_col_types = FALSE)
   key <- intersect(c("comparison", "horizon", "event_time", "term"), names(o))
   inner_join(o %>% select(all_of(key), gap_before = gap, excludes_zero_before = ci_excludes_zero),

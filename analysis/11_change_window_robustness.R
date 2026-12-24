@@ -13,7 +13,7 @@ source("helpers.R")
 panel <- load_analysis_panel()
 change_windows <- c(2, 3, 5)
 
-# Change in EIU from t-k to t, split into rises and falls (falls kept negative), and controls at t-k.
+# Change in EIU from t-k to t, split into rises and falls (falls coded as the size of the fall, a positive number), and controls at t-k.
 add_change_window <- function(panel, k) {
   earlier <- panel %>% transmute(country_code, year = year + k,
                                  eiu_score_k_earlier = eiu_score,
@@ -26,7 +26,7 @@ add_change_window <- function(panel, k) {
            eiu_rise_window = ifelse(is.na(eiu_change_window), NA,
                                     ifelse(eiu_change_window >= rise_fall_threshold_eiu & eiu_change_window > 0, eiu_change_window, 0)),
            eiu_fall_window = ifelse(is.na(eiu_change_window), NA,
-                                    ifelse(eiu_change_window <= -rise_fall_threshold_eiu & eiu_change_window < 0, eiu_change_window, 0)))
+                                    ifelse(eiu_change_window <= -rise_fall_threshold_eiu & eiu_change_window < 0, -eiu_change_window, 0)))
 }
 window_controls <- c("log_gdppc_window_start", "armed_conflict_window_start")
 
