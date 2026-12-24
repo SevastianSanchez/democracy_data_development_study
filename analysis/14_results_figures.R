@@ -43,7 +43,7 @@ figure2 <- ggplot(lp_estimates, aes(x = horizon, y = estimate, colour = dimensio
   geom_linerange(aes(ymin = ci_low, ymax = ci_high), position = dodge, linewidth = 0.8) +
   geom_point(aes(shape = significant), position = dodge, size = 2.4, fill = "white", stroke = 1) +
   scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
-  facet_wrap(~ direction, ncol = 1, scales = "free_x") +
+  facet_wrap(~ direction, ncol = 1, scales = "free") +   # each panel uses its own y-range so the falls panel gets more room
   scale_colour_manual(values = dimension_colours) +
   scale_x_continuous(breaks = 0:3) +
   labs(x = "Years after the three-year change in the EIU Democracy Index (0 = same year)",
@@ -52,7 +52,7 @@ figure2 <- ggplot(lp_estimates, aes(x = horizon, y = estimate, colour = dimensio
   theme(panel.border = element_rect(colour = "grey80", fill = NA),
         strip.text = element_text(size = 12, face = "bold", hjust = 0),
         panel.spacing.y = unit(16, "pt"))
-ggsave(file.path(out_dir, "figure2_lp_eiu.png"), figure2, width = 10, height = 6, dpi = 300, bg = "white")
+ggsave(file.path(out_dir, "figure2_lp_eiu.png"), figure2, width = 9, height = 7.5, dpi = 300, bg = "white")
 
 # ---- Figure 3: SPI pillars around the onset of democratic erosion -------------------------------
 cs_estimates <- read_csv("results/tables/02_cs_erosion_estimates.csv", show_col_types = FALSE) %>%
