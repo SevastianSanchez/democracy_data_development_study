@@ -1,10 +1,9 @@
-# 15 Two alternative designs for Figure 2 (local projections on three-year EIU changes)
+# 15 Alternative design for Figure 2 (local projections on three-year EIU changes)
 # No new models: redraws results/tables/01_lp_eiu_estimates.csv (falls coded as the size of the fall).
 # Goal: show the estimates as separate coefficients, not as one line over time (not an event study).
 #   A. Forest plot: one row per dimension and year, estimates drawn sideways, falls and rises side by side.
-#   B. One small panel per year: four separate boxes (year of the change, 1, 2, 3 years later).
 # Run from the repository root:  Rscript analysis/15_figure2_alternatives.R
-# Outputs: results/figures/paper/figure2_alt_forest.png, figure2_alt_panels_by_year.png
+# Output: results/figures/paper/figure2_alt_forest.png
 # Style: Sevastian's Data Viz palette, theme_minimal, no minor grid lines (same as file 14).
 
 suppressPackageStartupMessages({ library(dplyr); library(readr); library(ggplot2) })
@@ -57,21 +56,4 @@ figure_forest <- ggplot(forest, aes(x = estimate, y = row, colour = dimension)) 
         panel.spacing.y = unit(10, "pt"), panel.spacing.x = unit(18, "pt"))
 ggsave(file.path(out_dir, "figure2_alt_forest.png"), figure_forest, width = 10, height = 6.2, dpi = 300, bg = "white")
 
-# ---- B. One small panel per year ------------------------------------------------------------------
-# Each box is one year; within it, the three dimensions for falls (left) and rises (right).
-figure_panels <- ggplot(estimates, aes(x = direction, y = estimate, colour = dimension)) +
-  geom_hline(yintercept = 0, colour = "grey40") +
-  geom_linerange(aes(ymin = ci_low, ymax = ci_high), position = position_dodge(width = 0.6), linewidth = 0.8) +
-  geom_point(aes(shape = significant), position = position_dodge(width = 0.6), size = 2.6, fill = "white", stroke = 1) +
-  scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
-  scale_colour_manual(values = dimension_colours) +
-  scale_x_discrete(labels = c("Per one-point\nfall", "Per one-point\nrise")) +
-  facet_wrap(~ year, nrow = 1) +
-  labs(x = NULL, y = "Change in SPI pillar score (points)") +
-  paper_theme +
-  theme(legend.position = "top", legend.title = element_blank(),
-        panel.grid.major.x = element_blank(),
-        panel.border = element_rect(colour = "grey80", fill = NA),
-        panel.spacing.x = unit(14, "pt"))
-ggsave(file.path(out_dir, "figure2_alt_panels_by_year.png"), figure_panels, width = 11, height = 5, dpi = 300, bg = "white")
-message("Saved figure2_alt_forest.png and figure2_alt_panels_by_year.png to ", out_dir)
+message("Saved figure2_alt_forest.png to ", out_dir)
