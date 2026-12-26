@@ -69,3 +69,10 @@ pillar scores for never-eroding countries, eroding countries before onset, and f
 before its complete-data filter); countries dropped from file 02 for missing data; and linear probability models of a
 missing pillar score on "after erosion onset" and on the EIU 3-year rise and fall, with country and year fixed effects and
 country-clustered standard errors. Packages: dplyr, readr, sandwich. Outputs: `results/tables/16_*.csv`.
+
+`17_parallel_trends_checks.R` (plain R script, run from `analysis/`) checks the parallel trends assumption behind the
+erosion models (file 02) and the growth-vs-price gap (file 08): a joint Wald test that the t-3 and t-2 estimates are
+zero, and HonestDiD sensitivity (Rambachan & Roth 2023, relative-magnitudes restriction) with breakdown values at the
+95% and 90% levels. Packages: did, HonestDiD (installed from GitHub asheshrambachan/HonestDiD; TruncatedNormal from
+the CRAN mirror on GitHub). Outputs: `results/tables/17_*.csv`, `results/figures/appendix/figureL1_honestdid_sensitivity.png`
+(Appendix L).

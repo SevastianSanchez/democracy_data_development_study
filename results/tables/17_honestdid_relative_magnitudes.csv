@@ -1,0 +1,49 @@
+Mbar,lb,ub,interval,outcome,target,target_label,point_estimate
+NA,-6.59750272217846,0.7574325556686916,Original (exact parallel trends),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0,-6.573600769512616,0.7888320923415151,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.1,-7.399996294822774,1.6903544835889548,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.2,-8.677153015756652,2.967511204522836,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.30000000000000004,-10.254817200439678,4.545175389205859,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.4,-12.057861982934568,6.348220171700753,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.5,-13.936033631366744,8.30151868607021,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.6000000000000001,-15.889332145736205,10.254817200439675,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.7000000000000001,-17.917757526042955,12.20811571480914,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.8,-19.871056040412416,14.23654109511589,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+0.9,-21.899481420719166,16.26496647542264,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+1,-23.927906801025916,18.29339185572939,Robust (relative magnitudes),dissemination,average_t_to_t3,"Average, onset year to three years after",-2.920035083254884
+NA,-1.754967319582148,1.830797180633775,Original (exact parallel trends),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0,-1.7397698061103384,1.8130232716307724,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.1,-1.8862767371512064,1.9961569354318591,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.2,-2.0694104009522967,2.2525440647533834,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.30000000000000004,-2.362424263034036,2.5455579268351265,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.4,-2.6920648578759963,2.9484519871975188,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.5,-3.0583321854781715,3.4245995130803486,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.6000000000000001,-3.4978529786007826,3.9373737717233936,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.7000000000000001,-4.010627237243829,4.450148030366442,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.8,-4.523401495886876,4.962922289009487,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+0.9,-5.036175754529923,5.475696547652536,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+1,-5.54895001317297,6.0250975390558,Robust (relative magnitudes),production,average_t_to_t3,"Average, onset year to three years after",0.03791493052581348
+NA,-0.6082354189095289,6.899215510569854,Original (exact parallel trends),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0,-0.5751355092224983,6.863283743388564,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.1,-0.8818744474745017,7.016653212514562,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.2,-1.188613385726505,7.246707416203563,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.30000000000000004,-1.7254065276675092,7.630131089018569,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.4,-2.2621996696085134,8.09023949639657,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.5,-2.9523622806755228,8.703717372900577,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.6000000000000001,-3.642524891742525,9.393879983967587,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.7000000000000001,-4.4860569719355325,10.160727329597592,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.8,-5.32958905212854,11.004259409790599,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+0.9,-6.173121132321548,11.771106755420604,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+1,-7.016653212514559,12.614638835613611,Robust (relative magnitudes),infrastructure,average_t_to_t3,"Average, onset year to three years after",3.1454900458301625
+NA,5.531650266867754,33.231885331975334,Original (exact parallel trends),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0,5.517400149325027,33.2458726946507,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.1,3.8197385649173157,34.66059068165711,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.2,1.556189785707062,36.641195863466095,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.30000000000000004,-1.5561897857070335,38.90474464267635,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.4,-5.234456551923699,41.73418061668917,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.5,-8.629779720739094,45.12950378550457,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.6000000000000001,-12.87393368175833,48.52482695431996,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.7000000000000001,-17.11808764277758,52.20309372053663,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.8,-21.079298006395533,55.881360486753294,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+0.9,-25.32345196741477,59.55962725296999,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
+1,-29.567605928434006,63.520837616587926,Robust (relative magnitudes),growth_vs_price_gap,average_t_to_t3,"Average, onset year to three years after",19.381767799421546
