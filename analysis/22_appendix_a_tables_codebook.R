@@ -9,9 +9,9 @@
 #   Table B1: codebook (variable, code name, source, scale), with the observed range in this panel
 # The three-year changes in democracy are summarized over 2017-2023, the years every model estimates.
 # The SDG Index (Appendix C only) comes from merged_full_NEW.csv for the same countries and years.
-# Run from analysis/:  Rscript 21_appendix_a_tables_codebook.R
-# Outputs: results/tables/21_table_a1_coverage.csv, 21_table_a2_countries_by_year.csv,
-#          21_table_a3_summary_statistics.csv, 21_table_b1_codebook.csv
+# Run from analysis/:  Rscript 22_appendix_a_tables_codebook.R
+# Outputs: results/tables/22_table_a1_coverage.csv, 22_table_a2_countries_by_year.csv,
+#          22_table_a3_summary_statistics.csv, 22_table_b1_codebook.csv
 
 source("../data_processing/settings.R")
 source("helpers.R")
@@ -135,10 +135,10 @@ codebook <- tribble(
 )
 
 dir.create("../results/tables", showWarnings = FALSE, recursive = TRUE)
-write_csv(table_a1_coverage, "../results/tables/21_table_a1_coverage.csv")
-write_csv(table_a2_countries_by_year, "../results/tables/21_table_a2_countries_by_year.csv")
-write_csv(table_a3_summary, "../results/tables/21_table_a3_summary_statistics.csv")
-write_csv(codebook, "../results/tables/21_table_b1_codebook.csv")
+write_csv(table_a1_coverage, "../results/tables/22_table_a1_coverage.csv")
+write_csv(table_a2_countries_by_year, "../results/tables/22_table_a2_countries_by_year.csv")
+write_csv(table_a3_summary, "../results/tables/22_table_a3_summary_statistics.csv")
+write_csv(codebook, "../results/tables/22_table_b1_codebook.csv")
 
 cat("Panel:", n_panel_countries, "countries,", nrow(appendix_panel), "country-years,",
     first_spi_year, "-", last_spi_year, "\n")
