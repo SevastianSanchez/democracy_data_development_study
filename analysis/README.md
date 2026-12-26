@@ -76,3 +76,8 @@ zero, and HonestDiD sensitivity (Rambachan & Roth 2023, relative-magnitudes rest
 95% and 90% levels. Packages: did, HonestDiD (installed from GitHub asheshrambachan/HonestDiD; TruncatedNormal from
 the CRAN mirror on GitHub). Outputs: `results/tables/17_*.csv`, `results/figures/appendix/figureL1_honestdid_sensitivity.png`
 (Appendix L).
+
+`18_anticipation_check.R` (plain R script, run from `analysis/`) re-runs the erosion models (pillars and the
+growth-vs-price gap) with 1 and 2 years of anticipation (did `anticipation` argument), each compared with the main
+specification on the same onset cohorts (SPI starts in 2016, so earlier cohorts drop out). Main models unchanged.
+Output: `results/tables/18_anticipation_estimates.csv`.
