@@ -102,8 +102,8 @@ panel_within <- ggplot(within_sample, aes(spi_within, sdg_within)) +
   annotate("text", x = min(within_sample$spi_within), y = max(within_sample$sdg_within),
            label = sprintf("r = %.2f", within_r), hjust = 0, vjust = 1, colour = "#af5265", size = 3.6) +
   labs(title = "B. Within countries (changes over time)",
-       x = "SPI without Pillar 3 (points, net of country and year averages)",
-       y = "SDG Index score (points, net of country and year averages)") +
+       x = "SPI without Pillar 3, net of country and year averages (points)",
+       y = "SDG Index score, net of country\nand year averages (points)") +
   theme_minimal(base_size = 11) +
   theme(panel.grid.minor = element_blank(), plot.title = element_text(size = 11, face = "bold"))
 
