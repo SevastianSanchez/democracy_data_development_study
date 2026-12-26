@@ -62,3 +62,10 @@ Packages: dplyr, tidyr, readr, ggplot2, ggrepel, scales, stringr. Outputs: `resu
 `note_figures/make_note_figures.R` (`Rscript analysis/note_figures/make_note_figures.R` from the repository root) draws the
 two research-note figures from the tables of files 08 and 09: growth vs price statistics around onset, and leave one
 eroding country out. Outputs: `results/figures/note_fig1_growth_vs_price.png`, `results/figures/note_fig2_leave_one_out.png`.
+
+`16_spi_missingness.R` (`Rscript 16_spi_missingness.R` from inside `analysis/`) checks whether countries drop out of the
+SPI data after democratic erosion begins (SAMPLE concern, Rev A #11; paper Appendix A, Table A4). Shares of missing
+pillar scores for never-eroding countries, eroding countries before onset, and from onset on (file 02's countries
+before its complete-data filter); countries dropped from file 02 for missing data; and linear probability models of a
+missing pillar score on "after erosion onset" and on the EIU 3-year rise and fall, with country and year fixed effects and
+country-clustered standard errors. Packages: dplyr, readr, sandwich. Outputs: `results/tables/16_*.csv`.

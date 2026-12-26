@@ -1,0 +1,4 @@
+erosion_group,countries,country_years,missing_dissemination_count,missing_dissemination_share,missing_production_count,missing_production_share,missing_infrastructure_count,missing_infrastructure_share,missing_any_pillar_count,missing_any_pillar_share
+"Eroding, before onset",28,93,4,0.043010752688172046,3,0.03225806451612903,1,0.010752688172043012,4,0.043010752688172046
+"Eroding, onset year and after",28,131,3,0.022900763358778626,3,0.022900763358778626,0,0,3,0.022900763358778626
+Never eroding (2017-2023),111,888,25,0.028153153153153154,21,0.02364864864864865,4,0.0045045045045045045,25,0.028153153153153154
