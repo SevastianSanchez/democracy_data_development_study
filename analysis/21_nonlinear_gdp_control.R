@@ -9,7 +9,7 @@
 #   (b) Estimations 7-9: Callaway & Sant'Anna on erosion onsets (event time -3 to +3), not-yet-eroding
 #       countries as controls, universal base period, covariates from the year before onset:
 #       log GDP per capita, log GDP per capita squared, armed conflict.
-#   (c) The growth-minus-price gap in Pillar 5 (file 08, Figure 4) with the same Callaway & Sant'Anna setup.
+#   (c) The gap between growth and price statistics in Pillar 5 (file 08, Equation 4, Figure 4), same setup.
 # Each model is run with and without the squared term, so the two columns differ only in that term.
 # Run from analysis/:  Rscript 21_nonlinear_gdp_control.R
 
@@ -20,11 +20,12 @@ panel <- load_analysis_panel() %>%
   mutate(log_gdppc_squared_t3 = log_gdppc_t3^2,
          log_gdppc_squared    = log_gdppc^2)
 
-stars <- function(p) ifelse(is.na(p), "", ifelse(p < .01, "***", ifelse(p < .05, "**", ifelse(p < .1, "*", ""))))
+# Stars as in the paper tables: *p<0.05; **p<0.01; ***p<0.001
+stars <- function(p) ifelse(is.na(p), "", ifelse(p < .001, "***", ifelse(p < .01, "**", ifelse(p < .05, "*", ""))))
 dimension_labels <- c(dissemination = "Dissemination (SPI Pillar 2)",
                       production = "Production (SPI Pillar 4)",
                       infrastructure = "Infrastructure (SPI Pillar 5)",
-                      growth_minus_price = "Growth-minus-price gap (SPI Pillar 5 items)")
+                      growth_minus_price = "Growth minus price statistics (SPI Pillar 5 items)")
 
 # ---- (a) Local projections, EIU 3-year change ----
 gdp_specifications_lp <- list(
@@ -57,11 +58,15 @@ squared_term <- bind_rows(lapply(names(pillars), function(dim) bind_rows(lapply(
 write_csv(squared_term, "../results/tables/21_lp_squared_term.csv")
 
 # ---- (b) and (c) Callaway & Sant'Anna on erosion onsets ----
+# The gap is the one in the paper (Equation 4, Figure 4): the two growth items (System of National Accounts
+# version, national accounts base year) minus the consumer price index base year.
 panel <- read_csv("../data/output_datasets/spi_subindicator_panel.csv", show_col_types = FALSE) %>%
   mutate(log_gdppc_squared = log_gdppc^2,
-         growth_group       = (p5_01_national_accounts_sna + p5_02_national_accounts_base) / 2,
-         price_group        = (p5_04_cpi_base_year + p5_05_household_consumption) / 2,
-         growth_minus_price = growth_group - price_group)
+         growth_group           = (p5_01_national_accounts_sna + p5_02_national_accounts_base) / 2,
+         price_group            = (p5_04_cpi_base_year + p5_05_household_consumption) / 2,
+         price_group_no_coicop  = p5_04_cpi_base_year,
+         gap_growth_minus_price           = growth_group - price_group,
+         gap_growth_minus_price_no_coicop = growth_group - price_group_no_coicop)
 gdp_specifications_cs <- list(
   "Linear GDP (main)"    = cs_controls,
   "Linear + squared GDP" = ~ log_gdppc + log_gdppc_squared + armed_conflict)
@@ -76,10 +81,8 @@ pillar_sample <- panel %>%
 gap_sample <- pillar_sample %>% group_by(country_code) %>%
   filter(all(!is.na(growth_group) & !is.na(price_group))) %>% ungroup() %>%
   mutate(country_id = as.integer(factor(country_code)))
-cs_outcomes <- c(pillars, growth_minus_price = "growth_minus_price")
 
 fit_cs <- function(outcome, covariates, data) {
-  set.seed(random_seed)
   att <- att_gt(yname = outcome, tname = "year", idname = "country_id", gname = "erosion_onset_year",
                 xformla = covariates, data = data, control_group = "notyettreated", base_period = "universal",
                 bstrap = TRUE, biters = bootstrap_draws, clustervars = "country_id", print_details = FALSE)
@@ -90,21 +93,36 @@ fit_cs <- function(outcome, covariates, data) {
          n_countries = n_distinct(data$country_code),
          n_onsets = n_distinct(data$country_code[data$erosion_onset_year > 0]))
 }
+# Outcomes are fitted in the same order, after the same seed, as in files 02 and 08. Both columns come from this
+# run, so they share the bootstrap setup; the point estimates of the linear column match files 02 and 08 exactly,
+# while bootstrap standard errors can differ slightly from those files across package versions.
+file_08_outcomes <- c("growth_group", "price_group", "price_group_no_coicop",
+                      "gap_growth_minus_price", "gap_growth_minus_price_no_coicop")
 cs_results <- bind_rows(lapply(names(gdp_specifications_cs), function(spec) {
-  bind_rows(lapply(names(cs_outcomes), function(dim) {
-    data <- if (dim == "growth_minus_price") gap_sample else pillar_sample
-    fit_cs(cs_outcomes[[dim]], gdp_specifications_cs[[spec]], data) %>%
-      mutate(gdp_specification = spec, dimension = dim, .before = 1)
-  }))
+  covariates <- gdp_specifications_cs[[spec]]
+  set.seed(random_seed)
+  pillar_fits <- bind_rows(lapply(names(pillars), function(dim)
+    fit_cs(pillars[[dim]], covariates, pillar_sample) %>% mutate(dimension = dim, .before = 1)))
+  set.seed(random_seed)
+  gap_fits <- lapply(file_08_outcomes, function(v) fit_cs(v, covariates, gap_sample))
+  bind_rows(pillar_fits, gap_fits[[5]] %>% mutate(dimension = "growth_minus_price", .before = 1)) %>%
+    mutate(gdp_specification = spec, .before = 1)
 })) %>% mutate(p_value = 2 * pnorm(-abs(estimate / std_error)))
+cs_outcomes <- c(pillars, growth_minus_price = "gap_growth_minus_price_no_coicop")
 write_csv(cs_results, "../results/tables/21_cs_erosion_gdp_squared_estimates.csv")
 
-# Point estimates of the linear column should match files 02 and 08 (bootstrap SEs can differ slightly
-# because the random draws are made in a different order).
+# Check: the linear column reproduces the point estimates of files 02 (pillars) and 08 (gap).
 main_cs <- read_csv("../results/tables/02_cs_erosion_estimates.csv", show_col_types = FALSE)
 cs_check <- cs_results %>% filter(gdp_specification == "Linear GDP (main)", dimension %in% names(pillars)) %>%
   inner_join(main_cs, by = c("dimension", "event_time"), suffix = c("", "_main"))
-cat("Largest gap vs file 02 point estimates:", max(abs(cs_check$estimate - cs_check$estimate_main)), "\n")
+stopifnot(max(abs(cs_check$estimate - cs_check$estimate_main)) < 1e-8)
+main_gap <- read_csv("../results/tables/08_cs_group_estimates.csv", show_col_types = FALSE) %>%
+  filter(outcome == "gap_growth_minus_price_no_coicop")
+gap_check <- cs_results %>% filter(gdp_specification == "Linear GDP (main)", dimension == "growth_minus_price") %>%
+  inner_join(main_gap, by = "event_time", suffix = c("", "_main"))
+stopifnot(max(abs(gap_check$estimate - gap_check$estimate_main)) < 1e-8)
+cat("Largest standard-error difference from files 02/08:",
+    max(abs(c(cs_check$std_error - cs_check$std_error_main, gap_check$std_error - gap_check$std_error_main)), na.rm = TRUE), "\n")
 
 # ---- Appendix tables: rows = dimension (x direction), columns = linear vs linear + squared ----
 lp_table <- lp_results %>%
