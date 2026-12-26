@@ -1,0 +1,12 @@
+variable,code_name,years,possible_country_years,country_years_with_data,countries_with_data,missing_country_years,missing_percent
+Dissemination (SPI Pillar 2),p2_services,2016-2023,1528,1436,189,92,6
+Production (SPI Pillar 4),p4_sources,2016-2023,1528,1437,188,91,6
+Infrastructure (SPI Pillar 5),p5_infra,2016-2023,1528,1519,191,9,0.6
+Overall SPI,spi_comp,2016-2023,1528,1425,187,103,6.7
+EIU Democracy Index,eiu_score,2016-2023,1528,1304,163,224,14.7
+"Three-year change, EIU index",eiu_change_3yr,2017-2023,1337,1141,163,196,14.7
+V-Dem electoral democracy index,polyarchy_score,2016-2023,1528,1376,172,152,9.9
+"Three-year change, V-Dem index",polyarchy_change_3yr,2017-2023,1337,1204,172,133,9.9
+Log GDP per capita,log_gdppc,2016-2023,1528,1504,188,24,1.6
+Armed conflict,armed_conflict,2016-2023,1528,1528,191,0,0
+SDG Index,sdg_overall,2016-2023,1528,1328,166,200,13.1

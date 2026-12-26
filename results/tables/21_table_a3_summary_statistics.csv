@@ -1,0 +1,12 @@
+variable,code_name,country_years,minimum,median,mean,standard_deviation,maximum
+Dissemination (SPI Pillar 2),p2_services,1436,0.33,64,64.78,23.47,100
+Production (SPI Pillar 4),p4_sources,1437,0,53.97,52.47,20.21,94.17
+Infrastructure (SPI Pillar 5),p5_infra,1519,0,50,54.94,28.22,100
+Overall SPI,spi_comp,1425,11.77,64.28,64.95,17.51,95.26
+EIU Democracy Index,eiu_score,1304,0.26,5.69,5.41,2.25,9.93
+"Three-year change, EIU index",eiu_change_3yr,1141,-2.81,-0.06,-0.12,0.43,1.66
+V-Dem electoral democracy index,polyarchy_score,1376,0.15,5.3,5.19,2.56,9.21
+"Three-year change, V-Dem index",polyarchy_change_3yr,1204,-4.52,-0.05,-0.11,0.67,4.44
+Log GDP per capita,log_gdppc,1504,5.26,8.69,8.71,1.41,11.8
+Armed conflict,armed_conflict,1528,0,0,0.19,0.39,1
+SDG Index,sdg_overall,1328,38.17,67.94,66.6,10.37,86.42
