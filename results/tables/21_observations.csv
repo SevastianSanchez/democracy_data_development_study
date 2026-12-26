@@ -1,0 +1,17 @@
+gdp_specification,horizon,model,min_obs,max_obs,countries,dimension,n_countries,n_onsets
+Linear + squared GDP,0,local projections,1113,1128,162,NA,NA,NA
+Linear + squared GDP,1,local projections,955,967,162,NA,NA,NA
+Linear + squared GDP,2,local projections,797,806,162,NA,NA,NA
+Linear + squared GDP,3,local projections,639,645,162,NA,NA,NA
+Linear GDP (main),0,local projections,1113,1128,162,NA,NA,NA
+Linear GDP (main),1,local projections,955,967,162,NA,NA,NA
+Linear GDP (main),2,local projections,797,806,162,NA,NA,NA
+Linear GDP (main),3,local projections,639,645,162,NA,NA,NA
+Linear GDP (main),NA,"Callaway & Sant'Anna, dissemination",NA,NA,NA,dissemination,126,26
+Linear GDP (main),NA,"Callaway & Sant'Anna, production",NA,NA,NA,production,126,26
+Linear GDP (main),NA,"Callaway & Sant'Anna, infrastructure",NA,NA,NA,infrastructure,126,26
+Linear GDP (main),NA,"Callaway & Sant'Anna, growth_minus_price",NA,NA,NA,growth_minus_price,126,26
+Linear + squared GDP,NA,"Callaway & Sant'Anna, dissemination",NA,NA,NA,dissemination,126,26
+Linear + squared GDP,NA,"Callaway & Sant'Anna, production",NA,NA,NA,production,126,26
+Linear + squared GDP,NA,"Callaway & Sant'Anna, infrastructure",NA,NA,NA,infrastructure,126,26
+Linear + squared GDP,NA,"Callaway & Sant'Anna, growth_minus_price",NA,NA,NA,growth_minus_price,126,26
